@@ -1,5 +1,11 @@
 import AppKit
+import Carbon.HIToolbox
 import SwiftUI
+import QuickLookUI
+import UniformTypeIdentifiers
+@preconcurrency import AVFoundation
+import EventKit
+import ServiceManagement
 
 @main
 struct NotchMeApp: App {
@@ -7,7 +13,7 @@ struct NotchMeApp: App {
 
     var body: some Scene {
         Settings {
-            EmptyView()
+            SettingsView()
         }
     }
 }
@@ -15,29 +21,56 @@ struct NotchMeApp: App {
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     @Published var isExpanded = false
+    @Published var isPinned = false
+    @Published private(set) var isMediaActivityActive = false
     @Published private(set) var pillSize = NSSize(width: 190, height: 38)
-    private var panel: NSPanel?
+    @Published private(set) var hasNotch = false
+    @Published private(set) var notchTopInset: CGFloat = 0
+    @Published private(set) var isCompactBezel = true
+    @Published private(set) var panelContentSize = NSSize(width: 190, height: 38)
+    @Published private(set) var uiScale: CGFloat = 1
+    private var panel: NotchMePanel?
     private var statusItem: NSStatusItem?
+    private var toggleHotKey: GlobalHotKey?
+    private var clickOutsideMonitor: Any?
     private var hoverWorkItem: DispatchWorkItem?
     private var collapseWorkItem: DispatchWorkItem?
     private var screenObserver: NSObjectProtocol?
+    private var preferencesObserver: NSObjectProtocol?
     private var selectedScreen: NSScreen?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
+        UserDefaults.standard.register(defaults: [
+            "notchme.hoverDelayMs": 200,
+            "notchme.displayName": "Automatic",
+            "notchme.position.horizontal": 0.0,
+            "notchme.position.vertical": 0.0,
+            "notchme.position.scale": 1.0,
+            "notchme.appearance.style": "bezel",
+            "notchme.appearance.glass": false,
+            "notchme.module.media": true,
+            "notchme.module.tray": true,
+            "notchme.module.mirror": true,
+            "notchme.module.calendar": true,
+            "notchme.module.notes": true,
+            "notchme.module.tasks": true,
+            "notchme.module.stopwatch": true
+        ])
 
         let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         statusItem.button?.image = NSImage(systemSymbolName: "sparkle", accessibilityDescription: "NotchMe")
         statusItem.button?.toolTip = "NotchMe — buka panel notch"
         let menu = NSMenu()
         menu.addItem(NSMenuItem(title: "Buka NotchMe", action: #selector(showNook), keyEquivalent: ""))
+        menu.addItem(NSMenuItem(title: "Pengaturan…", action: #selector(showSettings), keyEquivalent: ","))
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "Keluar dari NotchMe", action: #selector(quit), keyEquivalent: "q"))
         menu.items.forEach { $0.target = self }
         statusItem.menu = menu
         self.statusItem = statusItem
 
-        let panel = NSPanel(
+        let panel = NotchMePanel(
             contentRect: NSRect(x: 0, y: 0, width: 190, height: 38),
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
@@ -46,10 +79,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         panel.isOpaque = false
         panel.backgroundColor = .clear
         panel.hasShadow = false
-        panel.level = .statusBar
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
         panel.hidesOnDeactivate = false
         panel.isFloatingPanel = true
+        // NSPanel.isFloatingPanel resets the level; set the notch level after it.
+        panel.level = .statusBar
         panel.becomesKeyOnlyIfNeeded = true
         panel.animationBehavior = .utilityWindow
         panel.contentView = NSHostingView(rootView: NotchView(controller: self))
@@ -64,6 +98,46 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         ) { [weak self] _ in
             Task { @MainActor in self?.positionPanel() }
         }
+        preferencesObserver = NotificationCenter.default.addObserver(
+            forName: UserDefaults.didChangeNotification,
+            object: UserDefaults.standard,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in self?.positionPanel() }
+        }
+
+        clickOutsideMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self, self.isExpanded, !self.isPinned, let panel = self.panel else { return }
+                if !panel.frame.contains(NSEvent.mouseLocation) {
+                    self.setExpanded(false)
+                }
+            }
+        }
+
+        toggleHotKey = GlobalHotKey(
+            keyCode: UInt32(kVK_ANSI_N),
+            modifiers: UInt32(cmdKey | optionKey)
+        ) { [weak self] in
+            guard let self else { return }
+            if self.isExpanded {
+                self.setExpanded(false)
+            } else {
+                self.setExpanded(true)
+                self.panel?.orderFrontRegardless()
+            }
+        }
+        if toggleHotKey == nil {
+            NSLog("NotchMe: shortcut ⌥⌘N could not be registered (it may be in use).")
+        }
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        if let clickOutsideMonitor {
+            NSEvent.removeMonitor(clickOutsideMonitor)
+            self.clickOutsideMonitor = nil
+        }
+        toggleHotKey = nil
     }
 
     func setExpanded(_ expanded: Bool) {
@@ -71,7 +145,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         collapseWorkItem?.cancel()
         guard isExpanded != expanded else { return }
         isExpanded = expanded
+        if !expanded { isPinned = false }
         positionPanel()
+    }
+
+    func setCompactBezel(_ compact: Bool) {
+        guard isCompactBezel != compact else { return }
+        isCompactBezel = compact
+        guard isExpanded else { return }
+        // `.onChange` can run while SwiftUI is arranging the content. Defer the
+        // panel resize until that layout pass finishes to avoid AppKit recursion.
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.isExpanded else { return }
+            self.positionPanel()
+        }
+    }
+
+    func setMediaActivityActive(_ active: Bool) {
+        guard isMediaActivityActive != active else { return }
+        isMediaActivityActive = active
+        if !isExpanded { positionPanel() }
     }
 
     func pointerEntered() {
@@ -79,15 +172,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         guard !isExpanded else { return }
         let work = DispatchWorkItem { [weak self] in self?.setExpanded(true) }
         hoverWorkItem = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: work)
+        let delay = UserDefaults.standard.double(forKey: "notchme.hoverDelayMs") / 1000
+        DispatchQueue.main.asyncAfter(deadline: .now() + max(0.1, delay), execute: work)
     }
 
     func pointerExited() {
         hoverWorkItem?.cancel()
-        guard isExpanded else { return }
+        guard isExpanded, !isPinned else { return }
         let work = DispatchWorkItem { [weak self] in self?.setExpanded(false) }
         collapseWorkItem = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25, execute: work)
+        let delay = UserDefaults.standard.double(forKey: "notchme.hoverDelayMs") / 1000
+        DispatchQueue.main.asyncAfter(deadline: .now() + max(0.1, delay), execute: work)
     }
 
     @objc private func showNook() {
@@ -99,44 +194,77 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         NSApp.terminate(nil)
     }
 
+    @objc private func showSettings() {
+        openSettings()
+    }
+
+    func openSettings() {
+        NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
+    }
+
     private func positionPanel() {
         guard let panel else { return }
         let screens = NSScreen.screens
         let screenWithNotch = screens.first(where: { Self.notchGap(on: $0) != nil })
+        let preferredDisplay = UserDefaults.standard.string(forKey: "notchme.displayName") ?? "Automatic"
+        let configuredScreen = screens.first(where: { $0.localizedName == preferredDisplay })
         let pointerScreen = screens.first(where: { $0.frame.contains(NSEvent.mouseLocation) })
-        let screen = screenWithNotch ?? selectedScreen.flatMap { old in screens.first(where: { $0 === old }) }
+        let screen = configuredScreen ?? screenWithNotch ?? selectedScreen.flatMap { old in screens.first(where: { $0 === old }) }
             ?? NSScreen.main ?? pointerScreen ?? screens.first
         guard let screen else { return }
         selectedScreen = screen
 
         let detected = Self.notchGap(on: screen)
-        let collapsed = detected.map { NSSize(width: max(150, $0.width), height: max(32, screen.safeAreaInsets.top)) }
-            ?? NSSize(width: 190, height: 38)
+        hasNotch = detected != nil
+        notchTopInset = hasNotch ? screen.safeAreaInsets.top : 0
+        let appearance = UserDefaults.standard.string(forKey: "notchme.appearance.style") ?? "bezel"
+        let standardCollapsed = appearance == "bezel"
+            ? (detected.map { NSSize(width: $0.width, height: max(32, screen.safeAreaInsets.top)) } ?? NSSize(width: 190, height: 38))
+            : NSSize(width: 190, height: 36)
+        let collapsed = appearance == "bezel" && detected != nil && isMediaActivityActive
+            ? NSSize(width: (detected?.width ?? 180) + 320, height: notchTopInset + 64)
+            : standardCollapsed
         pillSize = collapsed
-        let size = isExpanded ? NSSize(width: 430, height: 390) : collapsed
+        let contentSize: NSSize
+        if isExpanded, appearance == "bezel" {
+            contentSize = NSSize(width: isCompactBezel ? 570 : 430,
+                                 height: (isCompactBezel ? 150 : 390) + notchTopInset)
+        } else if isExpanded {
+            contentSize = NSSize(width: 430, height: 390)
+        } else {
+            contentSize = collapsed
+        }
+        let scale = CGFloat(min(1.4, max(0.7, UserDefaults.standard.double(forKey: "notchme.position.scale"))))
+        panelContentSize = contentSize
+        uiScale = scale
+        let size = NSSize(width: contentSize.width * scale, height: contentSize.height * scale)
         let screenFrame = screen.frame
         let centerX = detected?.midX ?? screenFrame.midX
+        let topGap: CGFloat = appearance == "island" ? 9 : 0
+        let horizontalOffset = CGFloat(UserDefaults.standard.double(forKey: "notchme.position.horizontal"))
+        let verticalOffset = CGFloat(UserDefaults.standard.double(forKey: "notchme.position.vertical"))
         let origin = NSPoint(
-            x: centerX - size.width / 2,
-            y: screenFrame.maxY - size.height
+            x: centerX - size.width / 2 + horizontalOffset,
+            y: screenFrame.maxY - size.height - topGap - verticalOffset
         )
         panel.setFrame(NSRect(origin: origin, size: size), display: true, animate: isExpanded)
     }
 
     private static func notchGap(on screen: NSScreen) -> NSRect? {
-        guard let left = screen.auxiliaryTopLeftArea,
-              let right = screen.auxiliaryTopRightArea,
-              left.maxX < right.minX else { return nil }
-        return NSRect(x: left.maxX, y: screen.frame.maxY - screen.safeAreaInsets.top,
-                      width: right.minX - left.maxX, height: screen.safeAreaInsets.top)
+        let geometry = NotchMeGeometry.forScreen(screen)
+        guard geometry.hasHardwareNotch else { return nil }
+        return geometry.notchFrame
     }
 }
 
 private enum NookSection: String, CaseIterable, Identifiable {
     case home = "Nook"
+    case media = "Media"
+    case mirror = "Mirror"
+    case calendar = "Calendar"
     case notes = "Notes"
     case tasks = "To-dos"
-    case focus = "Focus"
+    case stopwatch = "Stopwatch"
     case tray = "Tray"
 
     var id: String { rawValue }
@@ -144,9 +272,12 @@ private enum NookSection: String, CaseIterable, Identifiable {
     var symbol: String {
         switch self {
         case .home: "square.grid.2x2.fill"
+        case .media: "play.fill"
+        case .mirror: "video.fill"
+        case .calendar: "calendar"
         case .notes: "note.text"
         case .tasks: "checklist"
-        case .focus: "timer"
+        case .stopwatch: "stopwatch"
         case .tray: "tray"
         }
     }
@@ -154,84 +285,308 @@ private enum NookSection: String, CaseIterable, Identifiable {
 
 struct NotchView: View {
     @ObservedObject var controller: AppDelegate
+    @StateObject private var media = MediaManager()
+    @StateObject private var tray = TrayManager()
+    @StateObject private var camera = CameraManager()
+    @StateObject private var calendar = CalendarManager()
     @AppStorage("notchme.notes") private var notes = ""
     @AppStorage("notchme.tasks") private var savedTasks = ""
+    @AppStorage("notchme.media.player") private var selectedPlayer = "Music"
+    @AppStorage("notchme.appearance.style") private var appearanceStyle = "bezel"
+    @AppStorage("notchme.appearance.glass") private var glassAppearance = false
+    @AppStorage("notchme.module.media") private var mediaEnabled = true
+    @AppStorage("notchme.module.tray") private var trayEnabled = true
+    @AppStorage("notchme.module.mirror") private var mirrorEnabled = true
+    @AppStorage("notchme.module.calendar") private var calendarEnabled = true
+    @AppStorage("notchme.module.notes") private var notesEnabled = true
+    @AppStorage("notchme.module.tasks") private var tasksEnabled = true
+    @AppStorage("notchme.module.stopwatch") private var stopwatchEnabled = true
     @State private var section: NookSection = .home
     @State private var newTask = ""
-    @State private var focusSeconds = 25 * 60
-    @State private var focusDeadline: Date?
+    @State private var stopwatchElapsed: TimeInterval = 0
+    @State private var stopwatchStartedAt: Date?
+    @State private var stopwatchLaps: [TimeInterval] = []
     @State private var clipboardText = ""
+    @State private var scrubPosition: Double?
+    @State private var isDropTargeted = false
+    @State private var showLyrics = false
 
     private var tasks: [String] {
         savedTasks.split(separator: "\n").map(String.init)
     }
 
+    private var visibleSections: [NookSection] {
+        NookSection.allCases.filter { item in
+            switch item {
+            case .home: true
+            case .media: mediaEnabled
+            case .mirror: mirrorEnabled
+            case .calendar: calendarEnabled
+            case .notes: notesEnabled
+            case .tasks: tasksEnabled
+            case .stopwatch: stopwatchEnabled
+            case .tray: trayEnabled
+            }
+        }
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             if controller.isExpanded {
-                expandedNook
-                    .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
+                Group {
+                    if appearanceStyle == "bezel" {
+                        bezelExpandedNook
+                    } else {
+                        expandedNook
+                            .padding(.top, appearanceStyle == "bezel" ? controller.notchTopInset : 0)
+                    }
+                }
+                .transition(.opacity.combined(with: .scale(scale: 0.98, anchor: .top)))
             } else {
                 notchPill
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .ignoresSafeArea(.container, edges: .top)
+        .frame(width: controller.panelContentSize.width, height: controller.panelContentSize.height, alignment: .top)
+        .scaleEffect(controller.uiScale, anchor: .top)
         .animation(.spring(response: 0.3, dampingFraction: 0.82), value: controller.isExpanded)
         .onHover { inside in
             if inside { controller.pointerEntered() }
             else { controller.pointerExited() }
         }
+        .task(id: section) {
+            switch section {
+            case .media:
+                if appearanceStyle == "island" {
+                    while !Task.isCancelled {
+                        await media.refresh(player: selectedPlayer)
+                        controller.setMediaActivityActive(media.snapshot?.isPlaying == true)
+                        try? await Task.sleep(for: .milliseconds(700))
+                    }
+                }
+            case .calendar:
+                await calendar.loadUpcomingEvents()
+            case .mirror:
+                if controller.isExpanded { await camera.start() }
+            default:
+                break
+            }
+        }
+        .task(id: "\(appearanceStyle)-\(selectedPlayer)") {
+            guard appearanceStyle == "bezel" else { return }
+            while !Task.isCancelled {
+                await media.refresh(player: selectedPlayer)
+                controller.setMediaActivityActive(media.snapshot?.isPlaying == true)
+                try? await Task.sleep(for: .milliseconds(1_000))
+            }
+        }
+        .onChange(of: section) { newSection in
+            controller.setCompactBezel(appearanceStyle == "bezel")
+            if newSection != .mirror {
+                camera.stop()
+            }
+        }
+        .onChange(of: media.lyricTrackID) { _ in
+            if showLyrics { media.requestLyrics() }
+        }
+        .onChange(of: appearanceStyle) { style in
+            if style == "bezel" {
+                section = .home
+                controller.setCompactBezel(true)
+            } else {
+                controller.setCompactBezel(false)
+                if section == .mirror, controller.isExpanded {
+                    Task { await camera.start() }
+                }
+            }
+        }
+        .onChange(of: controller.isExpanded) { expanded in
+            if !expanded {
+                camera.stop()
+            } else if section == .mirror {
+                Task { await camera.start() }
+            }
+        }
+        .onDrop(of: [UTType.fileURL.identifier, UTType.url.identifier, UTType.utf8PlainText.identifier], isTargeted: $isDropTargeted) { providers in
+            guard !providers.isEmpty else { return false }
+            tray.receive(providers)
+            section = .tray
+            controller.setExpanded(true)
+            return true
+        }
     }
 
     private var notchPill: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "sparkle")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.8))
-            Text("NotchMe")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.88))
+        Group {
+            if appearanceStyle == "bezel", controller.hasNotch,
+               controller.isMediaActivityActive, let snapshot = media.snapshot {
+                bezelActiveMediaPill(snapshot)
+                    .padding(.top, controller.notchTopInset + 6)
+                    .frame(width: controller.pillSize.width, height: controller.pillSize.height, alignment: .top)
+                    .background {
+                        NotchMeShape(topCornerRadius: 0, bottomCornerRadius: 22)
+                            .fill(.black)
+                    }
+                    .contentShape(Rectangle())
+                    .onTapGesture { controller.setExpanded(true) }
+            } else {
+                HStack(spacing: 8) {
+                    if appearanceStyle == "bezel", controller.hasNotch {
+                        Color.clear
+                    } else if let snapshot = media.snapshot {
+                        Image(systemName: "music.note")
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundStyle(.white.opacity(0.78))
+                        Text(snapshot.title)
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundStyle(.white.opacity(0.9))
+                            .lineLimit(1)
+                            .frame(maxWidth: 120, alignment: .leading)
+                        Spacer(minLength: 0)
+                        MiniVisualizer(isPlaying: snapshot.isPlaying)
+                    } else {
+                        Image(systemName: "sparkle")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(.white.opacity(0.8))
+                        Text("NotchMe")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(.white.opacity(0.88))
+                    }
+                }
+                .padding(.horizontal, 12)
+                .frame(width: controller.pillSize.width, height: controller.pillSize.height)
+                .background {
+                    if appearanceStyle == "bezel", controller.hasNotch {
+                        Color.clear
+                    } else if appearanceStyle == "island" {
+                        Capsule(style: .continuous)
+                            .fill(glassAppearance ? AnyShapeStyle(.ultraThinMaterial) : AnyShapeStyle(Color.black.opacity(0.94)))
+                            .overlay(Capsule(style: .continuous).stroke(.white.opacity(0.14), lineWidth: 1))
+                    } else if controller.hasNotch {
+                        NotchMeShape(topCornerRadius: 0, bottomCornerRadius: 12)
+                            .fill(.black)
+                    } else {
+                        Capsule(style: .continuous).fill(.black.opacity(0.94))
+                    }
+                }
+                .shadow(color: appearanceStyle == "island" ? .black.opacity(0.35) : .clear, radius: 12, y: 5)
+                .contentShape(Rectangle())
+                .onTapGesture { controller.setExpanded(true) }
+            }
         }
-        .frame(width: controller.pillSize.width, height: controller.pillSize.height)
-        .background(.black, in: UnevenRoundedRectangle(bottomLeadingRadius: 16, bottomTrailingRadius: 16))
-        .contentShape(Rectangle())
-        .onTapGesture { controller.setExpanded(true) }
+    }
+
+    private func bezelActiveMediaPill(_ snapshot: MediaSnapshot) -> some View {
+        let sideWidth: CGFloat = 160
+        let centerGap = max(140, controller.pillSize.width - sideWidth * 2)
+        return HStack(spacing: 0) {
+            HStack(spacing: 8) {
+                if let data = media.artwork, let image = NSImage(data: data) {
+                    Image(nsImage: image)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 30, height: 30)
+                        .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                } else {
+                    Image(systemName: "music.note")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(.pink)
+                        .frame(width: 30, height: 30)
+                        .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 7))
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(showLyrics ? media.currentLyric ?? snapshot.title : snapshot.title)
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                    Text(showLyrics ? "Lirik · \(snapshot.artist)" : snapshot.artist)
+                        .font(.system(size: 9, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.52))
+                        .lineLimit(1)
+                }
+            }
+            .frame(width: sideWidth, alignment: .leading)
+
+            Color.clear
+                .frame(width: centerGap, height: 1)
+                .accessibilityHidden(true)
+
+            VStack(alignment: .trailing, spacing: 5) {
+                MiniVisualizer(isPlaying: snapshot.isPlaying)
+                TimelineView(.animation(minimumInterval: 0.1, paused: !snapshot.isPlaying)) { context in
+                    let position = snapshot.position(at: context.date)
+                    ProgressView(value: min(position, max(snapshot.duration, 1)), total: max(snapshot.duration, 1))
+                        .tint(.cyan)
+                        .scaleEffect(y: 0.65)
+                        .frame(width: 72)
+                }
+            }
+            .frame(width: sideWidth, alignment: .trailing)
+        }
+        .frame(width: controller.pillSize.width, height: 40, alignment: .center)
     }
 
     private var expandedNook: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 12) {
             HStack {
-                HStack(spacing: 7) {
-                    Image(systemName: "sparkle")
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(LinearGradient(colors: [.cyan.opacity(0.9), .blue.opacity(0.8), .purple.opacity(0.9)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .frame(width: 32, height: 32)
+                    .overlay {
+                        Image(systemName: "sparkle")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(.white)
+                    }
+                VStack(alignment: .leading, spacing: 1) {
                     Text("NotchMe")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(.white)
+                    Text("QUICK CONTROL CENTER")
+                        .font(.system(size: 8, weight: .medium))
+                        .tracking(1.15)
+                        .foregroundStyle(.white.opacity(0.38))
                 }
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(.white)
                 Spacer()
+                Circle()
+                    .fill(Color.green.opacity(0.9))
+                    .frame(width: 6, height: 6)
+                Text("READY")
+                    .font(.system(size: 8, weight: .semibold))
+                    .tracking(0.7)
+                    .foregroundStyle(.white.opacity(0.45))
+                Picker("Presentation style", selection: $appearanceStyle) {
+                    Text("Bezel").tag("bezel")
+                    Text("Island").tag("island")
+                }
+                .labelsHidden()
+                .pickerStyle(.segmented)
+                .frame(width: 112)
                 Button {
                     controller.setExpanded(false)
                 } label: {
-                    Image(systemName: "chevron.up")
-                        .font(.system(size: 11, weight: .bold))
-                        .foregroundStyle(.white.opacity(0.68))
-                        .frame(width: 28, height: 28)
-                        .background(.white.opacity(0.08), in: Circle())
+                    Image(systemName: "xmark")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(.white.opacity(0.66))
+                        .frame(width: 26, height: 26)
+                        .background(.white.opacity(0.075), in: Circle())
                 }
                 .buttonStyle(.plain)
                 .help("Tutup NotchMe")
             }
 
             HStack(spacing: 5) {
-                ForEach(NookSection.allCases) { item in
+                ForEach(visibleSections) { item in
                     Button {
                         section = item
                     } label: {
                         Image(systemName: item.symbol)
-                            .font(.system(size: 12, weight: .medium))
-                            .foregroundStyle(section == item ? .white : .white.opacity(0.48))
+                            .font(.system(size: 12, weight: section == item ? .semibold : .medium))
+                            .foregroundStyle(section == item ? .white : .white.opacity(0.45))
                             .frame(maxWidth: .infinity)
-                            .frame(height: 32)
-                            .background(section == item ? .white.opacity(0.14) : .clear, in: RoundedRectangle(cornerRadius: 9))
+                            .frame(height: 34)
+                            .background(section == item ? Color.white.opacity(0.14) : Color.white.opacity(0.025), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .stroke(Color.white.opacity(section == item ? 0.12 : 0.035), lineWidth: 1))
                     }
                     .buttonStyle(.plain)
                     .help(item.rawValue)
@@ -241,9 +596,12 @@ struct NotchView: View {
             Group {
                 switch section {
                 case .home: homeContent
+                case .media: mediaContent
+                case .mirror: mirrorContent
+                case .calendar: calendarContent
                 case .notes: notesContent
                 case .tasks: tasksContent
-                case .focus: focusContent
+                case .stopwatch: stopwatchContent
                 case .tray: trayContent
                 }
             }
@@ -251,12 +609,489 @@ struct NotchView: View {
         }
         .padding(16)
         .frame(width: 430, height: 390)
-        .background(
-            RoundedRectangle(cornerRadius: 25, style: .continuous)
-                .fill(.black.opacity(0.96))
-                .overlay(RoundedRectangle(cornerRadius: 25, style: .continuous).stroke(.white.opacity(0.1), lineWidth: 1))
-        )
-        .shadow(color: .black.opacity(0.3), radius: 24, y: 12)
+        .background {
+            if appearanceStyle == "bezel" {
+                NotchMeShape(topCornerRadius: 0, bottomCornerRadius: 25)
+                    .fill(.black)
+            } else {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 25, style: .continuous)
+                        .fill(glassAppearance ? AnyShapeStyle(.ultraThinMaterial) : AnyShapeStyle(Color(red: 0.025, green: 0.03, blue: 0.05)))
+                    Circle()
+                        .fill(Color.cyan.opacity(glassAppearance ? 0.14 : 0.075))
+                        .frame(width: 190, height: 190)
+                        .blur(radius: 70)
+                        .offset(x: 170, y: -155)
+                    Circle()
+                        .fill(Color.purple.opacity(glassAppearance ? 0.13 : 0.07))
+                        .frame(width: 180, height: 180)
+                        .blur(radius: 70)
+                        .offset(x: -175, y: 155)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 25, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 25, style: .continuous)
+                        .stroke(.white.opacity(glassAppearance ? 0.18 : 0.1), lineWidth: 1)
+                }
+            }
+        }
+        .shadow(color: appearanceStyle == "island" ? .black.opacity(0.38) : .clear, radius: 24, y: 12)
+    }
+
+    private var bezelExpandedNook: some View {
+        VStack(spacing: 9) {
+            HStack(spacing: 7) {
+                bezelModeButton("Nook", symbol: "sparkle", selected: section == .home) { section = .home }
+                bezelModeButton("Tray", symbol: "tray", selected: section == .tray) { section = .tray }
+                if section != .home && section != .tray {
+                    Text(section.rawValue)
+                        .font(.system(size: 10, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.4))
+                        .padding(.leading, 5)
+                }
+                Spacer()
+                Button { controller.isPinned.toggle() } label: {
+                    Image(systemName: controller.isPinned ? "pin.fill" : "pin")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(controller.isPinned ? .white : .white.opacity(0.48))
+                        .frame(width: 26, height: 28)
+                }
+                .buttonStyle(.plain)
+                .help(controller.isPinned ? "Lepaskan panel" : "Sematkan panel")
+                Button { controller.openSettings() } label: {
+                    Image(systemName: "gearshape.fill")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.68))
+                        .frame(width: 28, height: 28)
+                        .background(.white.opacity(0.06), in: Circle())
+                }
+                .buttonStyle(.plain)
+                .help("Pengaturan NotchMe")
+            }
+
+            if section == .tray {
+                bezelTrayContent
+            } else if section == .home {
+                HStack(spacing: 0) {
+                    bezelMediaWidget
+                        .frame(width: 178, alignment: .leading)
+                    bezelDivider
+                    bezelCalendarWidget
+                        .frame(maxWidth: .infinity)
+                    bezelDivider
+                    bezelMirrorWidget
+                        .frame(width: 76)
+                }
+                .frame(height: 78)
+            } else {
+                bezelModuleDetail
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .frame(width: 570, height: 150, alignment: .top)
+        .padding(.top, controller.notchTopInset)
+        .frame(width: 570, height: 150 + controller.notchTopInset, alignment: .top)
+        .background {
+            NotchMeShape(topCornerRadius: 0, bottomCornerRadius: 30)
+                .fill(.black)
+        }
+    }
+
+    private var bezelDivider: some View {
+        Rectangle()
+            .fill(.white.opacity(0.08))
+            .frame(width: 1, height: 70)
+            .padding(.horizontal, 4)
+    }
+
+    private var bezelModuleDetail: some View {
+        HStack(spacing: 14) {
+            switch section {
+            case .media:
+                if let data = media.artwork, let image = NSImage(data: data) {
+                    Image(nsImage: image)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 56, height: 58)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                } else {
+                    Image(systemName: "music.note")
+                        .font(.system(size: 20, weight: .medium))
+                        .foregroundStyle(.pink.opacity(0.9))
+                        .frame(width: 56, height: 58)
+                        .background(.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 10))
+                }
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(showLyrics ? "Lirik" : media.snapshot?.title ?? "Now Playing")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                    Text(showLyrics ? media.currentLyric ?? media.lyricsMessage ?? "Lirik belum tersedia" : media.snapshot?.artist ?? "Buka Spotify atau Apple Music")
+                        .font(.system(size: 10))
+                        .foregroundStyle(.white.opacity(0.55))
+                        .lineLimit(2)
+                    HStack(spacing: 7) {
+                        bezelTransportButton("backward.end.fill") { Task { await media.command("previous track", player: selectedPlayer) } }
+                        bezelTransportButton(media.snapshot?.isPlaying == true ? "pause.fill" : "play.fill") { Task { await media.command("playpause", player: selectedPlayer) } }
+                        bezelTransportButton("forward.end.fill") { Task { await media.command("next track", player: selectedPlayer) } }
+                        Button { toggleLyrics() } label: {
+                            Image(systemName: showLyrics ? "quote.bubble.fill" : "quote.bubble")
+                                .font(.system(size: 10, weight: .semibold))
+                                .foregroundStyle(showLyrics ? .cyan : .white.opacity(0.62))
+                                .frame(width: 22, height: 22)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                Spacer(minLength: 8)
+                if !showLyrics, let snapshot = media.snapshot {
+                    VStack(spacing: 2) {
+                        Slider(value: Binding(
+                            get: { scrubPosition ?? min(snapshot.position, max(snapshot.duration, 1)) },
+                            set: { scrubPosition = $0 }
+                        ), in: 0...max(snapshot.duration, 1), onEditingChanged: { editing in
+                            guard !editing, let position = scrubPosition else { return }
+                            scrubPosition = nil
+                            Task { await media.seek(to: position, player: selectedPlayer) }
+                        })
+                        .frame(width: 150)
+                        HStack {
+                            Text(mediaTime(snapshot.position))
+                            Spacer()
+                            Text("−\(mediaTime(max(0, snapshot.duration - snapshot.position)))")
+                        }
+                        .font(.system(size: 8, design: .monospaced))
+                        .foregroundStyle(.white.opacity(0.42))
+                    }
+                }
+            case .calendar:
+                Image(systemName: "calendar")
+                    .font(.system(size: 20, weight: .medium))
+                    .foregroundStyle(.cyan)
+                    .frame(width: 48, height: 48)
+                if calendar.events.isEmpty {
+                    Text(calendar.status)
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.62))
+                        .lineLimit(2)
+                } else {
+                    ForEach(Array(calendar.events.prefix(3))) { event in
+                        VStack(alignment: .leading, spacing: 5) {
+                            Text(event.start, format: .dateTime.weekday(.abbreviated).day())
+                                .font(.system(size: 9, weight: .semibold))
+                                .foregroundStyle(.cyan)
+                            Text(event.title)
+                                .font(.system(size: 10, weight: .medium))
+                                .foregroundStyle(.white.opacity(0.82))
+                                .lineLimit(2)
+                            Text(event.start, format: .dateTime.hour().minute())
+                                .font(.system(size: 9))
+                                .foregroundStyle(.white.opacity(0.46))
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+            case .mirror:
+                if let session = camera.session {
+                    CameraPreview(session: session)
+                        .frame(width: 120, height: 64)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .scaleEffect(x: -1, y: 1)
+                } else {
+                    Image(systemName: camera.needsPermission ? "camera.badge.ellipsis" : "camera")
+                        .font(.system(size: 20, weight: .medium))
+                        .foregroundStyle(.cyan)
+                        .frame(width: 48, height: 48)
+                }
+                VStack(alignment: .leading, spacing: 5) {
+                    Text("Quick Mirror")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(.white)
+                    Text(camera.status)
+                        .font(.system(size: 10))
+                        .foregroundStyle(.white.opacity(0.55))
+                        .lineLimit(2)
+                    if camera.needsPermission {
+                        Button("Coba lagi") { Task { await camera.start() } }
+                            .font(.system(size: 10, weight: .medium))
+                            .buttonStyle(.plain)
+                            .foregroundStyle(.cyan)
+                    }
+                }
+            default:
+                EmptyView()
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .frame(height: 78)
+    }
+
+    private var bezelMediaWidget: some View {
+        HStack(spacing: 8) {
+            Button { section = .media } label: {
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(.white.opacity(0.08))
+                    .frame(width: 52, height: 58)
+                    .overlay {
+                        if let data = media.artwork, let image = NSImage(data: data) {
+                            Image(nsImage: image)
+                                .resizable()
+                                .scaledToFill()
+                                .frame(width: 52, height: 58)
+                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        } else {
+                            Image(systemName: "music.note")
+                                .font(.system(size: 19, weight: .medium))
+                                .foregroundStyle(.pink.opacity(0.9))
+                        }
+                    }
+                    .overlay(alignment: .bottomTrailing) {
+                        Image(systemName: "music.note")
+                            .font(.system(size: 8, weight: .bold))
+                            .foregroundStyle(.white)
+                            .frame(width: 16, height: 16)
+                            .background(.pink, in: RoundedRectangle(cornerRadius: 5))
+                            .offset(x: 3, y: 3)
+                    }
+            }
+            .buttonStyle(.plain)
+            .help("Buka kontrol media")
+
+            VStack(alignment: .leading, spacing: 4) {
+                Button { section = .media } label: {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(showLyrics ? "Lyrics" : "Media")
+                            .font(.system(size: 10, weight: .medium))
+                            .foregroundStyle(.white.opacity(0.48))
+                        if showLyrics {
+                            Text(media.currentLyric ?? media.lyricsMessage ?? "Lirik belum tersedia")
+                                .font(.system(size: 10, weight: .semibold))
+                                .foregroundStyle(.white.opacity(0.92))
+                                .lineLimit(2)
+                                .multilineTextAlignment(.leading)
+                        } else {
+                            Text(media.snapshot?.title ?? "Now Playing")
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundStyle(.white)
+                                .lineLimit(1)
+                            Text(media.snapshot?.artist ?? "Buka Apple Music")
+                                .font(.system(size: 9, weight: .medium))
+                                .foregroundStyle(.white.opacity(0.55))
+                                .lineLimit(1)
+                        }
+                    }
+                }
+                .buttonStyle(.plain)
+                .help("Buka kontrol media")
+
+                HStack(spacing: 5) {
+                    bezelTransportButton("backward.end.fill") { Task { await media.command("previous track", player: selectedPlayer) } }
+                    bezelTransportButton(media.snapshot?.isPlaying == true ? "pause.fill" : "play.fill") {
+                        Task { await media.command("playpause", player: selectedPlayer) }
+                    }
+                    bezelTransportButton("forward.end.fill") { Task { await media.command("next track", player: selectedPlayer) } }
+                    Button { toggleLyrics() } label: {
+                        Image(systemName: showLyrics ? "quote.bubble.fill" : "quote.bubble")
+                            .font(.system(size: 9, weight: .semibold))
+                            .foregroundStyle(showLyrics ? .cyan : .white.opacity(0.58))
+                            .frame(width: 22, height: 22)
+                    }
+                    .buttonStyle(.plain)
+                    .help(showLyrics ? "Tampilkan info lagu" : "Tampilkan lirik")
+                }
+                .padding(.top, 1)
+            }
+        }
+    }
+
+    private func bezelTransportButton(_ symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 9, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.82))
+                .frame(width: 22, height: 22)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var bezelCalendarWidget: some View {
+        Button { section = .calendar } label: {
+            VStack(alignment: .leading, spacing: 7) {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text(Date.now.formatted(.dateTime.month(.abbreviated)))
+                        .font(.system(size: 17, weight: .bold, design: .rounded))
+                        .foregroundStyle(.white)
+                    HStack(spacing: 10) {
+                        ForEach(Array(bezelWeekDates.enumerated()), id: \.offset) { index, date in
+                            VStack(spacing: 4) {
+                                Text(date.formatted(.dateTime.weekday(.narrow)).uppercased())
+                                    .font(.system(size: 7, weight: .medium))
+                                    .foregroundStyle(.white.opacity(0.38))
+                                Text(date.formatted(.dateTime.day()))
+                                    .font(.system(size: 10, weight: Calendar.current.isDateInToday(date) ? .bold : .medium, design: .rounded))
+                                    .foregroundStyle(Calendar.current.isDateInToday(date) ? .cyan : .white.opacity(index == 1 ? 0.45 : 0.72))
+                                    .frame(minWidth: 15, minHeight: 16)
+                                    .background(Calendar.current.isDateInToday(date) ? .blue.opacity(0.22) : .clear, in: Capsule())
+                            }
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                HStack(spacing: 6) {
+                    Image(systemName: "calendar")
+                        .font(.system(size: 9, weight: .medium))
+                    Text(calendar.events.first?.title ?? "Nothing for today")
+                        .font(.system(size: 9, weight: .medium))
+                        .lineLimit(1)
+                }
+                .foregroundStyle(.white.opacity(0.42))
+                .frame(maxWidth: .infinity)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help("Buka kalender")
+    }
+
+    private var bezelWeekDates: [Date] {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: .now)
+        let weekday = calendar.component(.weekday, from: today)
+        let mondayOffset = (weekday + 5) % 7
+        let monday = calendar.date(byAdding: .day, value: -mondayOffset, to: today) ?? today
+        return (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: monday) }
+    }
+
+    private var bezelMirrorWidget: some View {
+        Button { section = .mirror } label: {
+            VStack(spacing: 5) {
+                Image(systemName: "web.camera.fill")
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.72))
+                    .frame(width: 52, height: 52)
+                    .background(.white.opacity(0.13), in: Circle())
+                Text("Mirror")
+                    .font(.system(size: 8, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.48))
+            }
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help("Buka Quick Mirror")
+    }
+
+    private func bezelModeButton(_ title: String, symbol: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: symbol)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(selected ? .white : .white.opacity(0.52))
+                .padding(.horizontal, 10)
+                .frame(height: 27)
+                .background(selected ? Color.white.opacity(0.15) : .clear, in: Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func bezelShortcut(_ title: String, detail: String, symbol: String, tint: Color, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 9) {
+                RoundedRectangle(cornerRadius: 11, style: .continuous)
+                    .fill(tint.opacity(0.17))
+                    .frame(width: 34, height: 34)
+                    .overlay {
+                        Image(systemName: symbol)
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(tint.opacity(0.95))
+                    }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(.white)
+                    Text(detail)
+                        .font(.system(size: 9, weight: .regular))
+                        .foregroundStyle(.white.opacity(0.45))
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "arrow.up.right")
+                    .font(.system(size: 9, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.32))
+            }
+            .padding(.horizontal, 10)
+            .frame(maxWidth: .infinity, minHeight: 66, maxHeight: 66)
+            .background(.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 15, style: .continuous).stroke(.white.opacity(0.055), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func bezelQuickLink(_ title: String, symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: symbol)
+                .font(.system(size: 9, weight: .medium))
+                .foregroundStyle(.white.opacity(0.5))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var bezelTrayContent: some View {
+        VStack(spacing: 7) {
+            HStack(spacing: 7) {
+                Image(systemName: isDropTargeted ? "tray.and.arrow.down.fill" : "tray.and.arrow.down")
+                    .foregroundStyle(isDropTargeted ? .cyan : .white.opacity(0.55))
+                Text(isDropTargeted ? "Lepaskan file untuk menyimpannya" : "Drop beberapa file di notch untuk menaruhnya di shelf")
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.54))
+                Spacer()
+                if !tray.items.isEmpty {
+                    Button("Clear") { tray.clear() }
+                        .font(.system(size: 9, weight: .semibold))
+                        .buttonStyle(.plain)
+                        .foregroundStyle(.white.opacity(0.44))
+                }
+            }
+            if tray.items.isEmpty {
+                Text("File shelf kosong")
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.42))
+                    .frame(maxWidth: .infinity, minHeight: 70)
+                    .background(.white.opacity(0.035), in: RoundedRectangle(cornerRadius: 14))
+            } else {
+                ScrollView(.horizontal) {
+                    HStack(spacing: 7) {
+                        ForEach(tray.items) { item in
+                            HStack(spacing: 7) {
+                                Image(systemName: item.symbol)
+                                    .foregroundStyle(.cyan.opacity(0.75))
+                                Text(item.name)
+                                    .font(.system(size: 9, weight: .medium))
+                                    .lineLimit(1)
+                                    .frame(maxWidth: 110)
+                                if item.isFile {
+                                    Button { tray.preview(URL(fileURLWithPath: item.path)) } label: { Image(systemName: "eye") }
+                                        .buttonStyle(.plain)
+                                } else {
+                                    Button { tray.activate(item) } label: {
+                                        Image(systemName: item.kind == "link" ? "arrow.up.right" : "doc.on.doc")
+                                    }
+                                    .buttonStyle(.plain)
+                                    .help(item.kind == "link" ? "Buka tautan" : "Salin teks")
+                                }
+                                Button { tray.remove(item) } label: { Image(systemName: "xmark") }
+                                    .buttonStyle(.plain)
+                            }
+                            .foregroundStyle(.white.opacity(0.72))
+                            .padding(.horizontal, 9)
+                            .frame(height: 42)
+                            .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 11))
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private var homeContent: some View {
@@ -269,10 +1104,270 @@ struct NotchView: View {
                 .foregroundStyle(.white.opacity(0.52))
             HStack(spacing: 10) {
                 infoCard(title: "To-dos", value: "\(tasks.count) tugas", symbol: "checklist")
-                infoCard(title: "Focus", value: focusDeadline == nil ? "Siap mulai" : "Sedang berjalan", symbol: "timer")
+                infoCard(title: "Stopwatch", value: stopwatchStartedAt == nil ? stopwatchString(stopwatchElapsed) : "Berjalan · \(stopwatchString(currentStopwatchElapsed))", symbol: "stopwatch")
             }
             infoCard(title: "Notes", value: notes.isEmpty ? "Belum ada catatan" : String(notes.prefix(54)), symbol: "note.text")
         }
+    }
+
+    private var mediaContent: some View {
+        VStack(alignment: .leading, spacing: 13) {
+            HStack {
+                sectionHeading("Now Playing", subtitle: "Kontrol musik langsung dari notch")
+                Spacer()
+                Button { toggleLyrics() } label: {
+                    Label("Lirik", systemImage: showLyrics ? "quote.bubble.fill" : "quote.bubble")
+                        .font(.system(size: 10, weight: .medium))
+                        .foregroundStyle(showLyrics ? .cyan : .white.opacity(0.7))
+                }
+                .buttonStyle(.plain)
+                .help(showLyrics ? "Tutup lirik" : "Tampilkan lirik lagu")
+                Picker("Pemutar", selection: $selectedPlayer) {
+                    Text("Apple Music").tag("Music")
+                    Text("Spotify").tag("Spotify")
+                }
+                .labelsHidden()
+                .pickerStyle(.menu)
+                .frame(width: 112)
+            }
+
+            if showLyrics {
+                lyricsPanel
+            } else if let snapshot = media.snapshot {
+                HStack(spacing: 12) {
+                    RoundedRectangle(cornerRadius: 12)
+                        .fill(.white.opacity(0.09))
+                        .frame(width: 62, height: 62)
+                        .overlay {
+                            if let data = media.artwork, let image = NSImage(data: data) {
+                                Image(nsImage: image)
+                                    .resizable()
+                                    .scaledToFill()
+                                    .frame(width: 62, height: 62)
+                                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                            } else {
+                                Image(systemName: "music.note")
+                                    .font(.system(size: 23, weight: .light))
+                                    .foregroundStyle(.white.opacity(0.7))
+                            }
+                        }
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(snapshot.title).font(.system(size: 14, weight: .semibold)).foregroundStyle(.white).lineLimit(1)
+                        Text(snapshot.artist).font(.system(size: 12)).foregroundStyle(.white.opacity(0.58)).lineLimit(1)
+                        Text(snapshot.album).font(.system(size: 10)).foregroundStyle(.white.opacity(0.38)).lineLimit(1)
+                    }
+                }
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(moduleSurface())
+
+                VStack(spacing: 3) {
+                    Slider(value: Binding(
+                        get: { scrubPosition ?? min(snapshot.position, max(snapshot.duration, 1)) },
+                        set: { scrubPosition = $0 }
+                    ), in: 0...max(snapshot.duration, 1), onEditingChanged: { isEditing in
+                        guard !isEditing, let position = scrubPosition else { return }
+                        scrubPosition = nil
+                        Task { await media.seek(to: position, player: selectedPlayer) }
+                    })
+                    HStack {
+                        Text(mediaTime(snapshot.position))
+                        Spacer()
+                        Text("−\(mediaTime(max(0, snapshot.duration - snapshot.position)))")
+                    }
+                    .font(.system(size: 10, design: .monospaced))
+                    .foregroundStyle(.white.opacity(0.42))
+                }
+
+                HStack(spacing: 26) {
+                    mediaControl("backward.end.fill") { Task { await media.command("previous track", player: selectedPlayer) } }
+                    mediaControl(snapshot.isPlaying ? "pause.fill" : "play.fill", prominent: true) {
+                        Task { await media.command("playpause", player: selectedPlayer) }
+                    }
+                    mediaControl("forward.end.fill") { Task { await media.command("next track", player: selectedPlayer) } }
+                }
+                .frame(maxWidth: .infinity)
+            } else {
+                VStack(spacing: 10) {
+                    Image(systemName: media.needsAutomationPermission ? "lock.shield" : "music.note")
+                        .font(.system(size: 24, weight: .light))
+                        .foregroundStyle(.white.opacity(0.65))
+                    Text(media.message ?? "Buka Apple Music atau Spotify untuk mulai.")
+                        .font(.system(size: 12))
+                        .foregroundStyle(.white.opacity(0.58))
+                        .multilineTextAlignment(.center)
+                    if media.needsAutomationPermission {
+                        Text("Izinkan NotchMe mengontrol pemutar musik di System Settings → Privacy & Security → Automation.")
+                            .font(.system(size: 10))
+                            .foregroundStyle(.white.opacity(0.38))
+                            .multilineTextAlignment(.center)
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+    }
+
+    private var mirrorContent: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            sectionHeading("Quick Mirror", subtitle: "Preview kamera hanya aktif saat tab ini dibuka")
+            Group {
+                if let session = camera.session {
+                    CameraPreview(session: session)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(.black)
+                        .clipShape(RoundedRectangle(cornerRadius: 16))
+                        .scaleEffect(x: -1, y: 1)
+                } else {
+                    VStack(spacing: 9) {
+                        Image(systemName: camera.needsPermission ? "camera.badge.ellipsis" : "camera")
+                            .font(.system(size: 26, weight: .light))
+                        Text(camera.status)
+                            .font(.system(size: 12))
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .foregroundStyle(.white.opacity(0.62))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .padding(16)
+                    .background(moduleSurface())
+                }
+            }
+            .frame(height: 230)
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .stroke(.white.opacity(0.065), lineWidth: 1)
+            }
+            Text("Video diproses lokal. Kamera berhenti saat kamu berpindah tab atau menutup Nook.")
+                .font(.system(size: 10))
+                .foregroundStyle(.white.opacity(0.42))
+        }
+    }
+
+    private var calendarContent: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            sectionHeading("Upcoming", subtitle: "Acara dari kalender macOS selama 7 hari ke depan")
+            if calendar.events.isEmpty {
+                VStack(spacing: 8) {
+                    Image(systemName: calendar.needsPermission ? "calendar.badge.exclamationmark" : "calendar")
+                        .font(.system(size: 24, weight: .light))
+                    Text(calendar.status)
+                        .font(.system(size: 12))
+                        .multilineTextAlignment(.center)
+                }
+                .foregroundStyle(.white.opacity(0.6))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .padding(16)
+                .background(moduleSurface())
+            } else {
+                ScrollView {
+                    VStack(spacing: 7) {
+                        ForEach(calendar.events) { event in
+                            HStack(spacing: 10) {
+                                VStack(spacing: 2) {
+                                    Text(event.start, format: .dateTime.weekday(.abbreviated))
+                                        .font(.system(size: 9, weight: .medium))
+                                    Text(event.start, format: .dateTime.day())
+                                        .font(.system(size: 17, weight: .semibold, design: .rounded))
+                                }
+                                .foregroundStyle(.white.opacity(0.64))
+                                .frame(width: 35)
+                                Rectangle()
+                                    .fill(.white.opacity(0.15))
+                                    .frame(width: 1, height: 34)
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(event.title)
+                                        .font(.system(size: 12, weight: .medium))
+                                        .foregroundStyle(.white)
+                                        .lineLimit(1)
+                                    Text(event.start, format: .dateTime.hour().minute())
+                                        .font(.system(size: 10))
+                                        .foregroundStyle(.white.opacity(0.48))
+                                }
+                                Spacer(minLength: 0)
+                            }
+                            .padding(10)
+                            .background(moduleSurface(cornerRadius: 13))
+                        }
+                    }
+                }
+            }
+            if calendar.needsPermission {
+                Text("Izinkan NotchMe membaca kalender di System Settings → Privacy & Security → Calendars.")
+                    .font(.system(size: 10))
+                    .foregroundStyle(.white.opacity(0.4))
+                    .multilineTextAlignment(.center)
+            }
+        }
+    }
+
+    private func mediaControl(_ symbol: String, prominent: Bool = false, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: prominent ? 17 : 14, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: prominent ? 42 : 30, height: prominent ? 42 : 30)
+                .background(.white.opacity(prominent ? 0.17 : 0.08), in: Circle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func mediaTime(_ seconds: Double) -> String {
+        let value = max(0, Int(seconds))
+        return String(format: "%d:%02d", value / 60, value % 60)
+    }
+
+    private var lyricsPanel: some View {
+        Group {
+            if media.lyrics.isEmpty {
+                VStack(spacing: 8) {
+                    Image(systemName: media.isLoadingLyrics ? "hourglass" : "quote.bubble")
+                        .font(.system(size: 21, weight: .light))
+                        .foregroundStyle(.white.opacity(0.62))
+                    Text(media.lyricsMessage ?? "Putar lagu untuk mencari lirik.")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.56))
+                        .multilineTextAlignment(.center)
+                }
+                .frame(maxWidth: .infinity, minHeight: 132)
+            } else {
+                VStack(spacing: 6) {
+                    HStack(spacing: 12) {
+                        Text(media.lyricsAreSynced ? "Lirik tersinkron" : "Lirik tanpa sinkronisasi")
+                            .font(.system(size: 9, weight: .medium))
+                            .foregroundStyle(.white.opacity(0.45))
+                        Spacer()
+                        Button { media.adjustLyricsOffset(by: -0.5) } label: {
+                            Image(systemName: "minus.circle")
+                        }
+                        .help("Mundurkan lirik 0,5 detik")
+                        Text(String(format: "%+.1fs", media.lyricsTimeOffset))
+                            .font(.system(size: 9, weight: .medium, design: .monospaced))
+                            .foregroundStyle(.white.opacity(0.62))
+                            .frame(minWidth: 38)
+                        Button { media.adjustLyricsOffset(by: 0.5) } label: {
+                            Image(systemName: "plus.circle")
+                        }
+                        .help("Majukan lirik 0,5 detik")
+                    }
+                    .buttonStyle(.plain)
+                    if let snapshot = media.snapshot {
+                        SyncedLyricsView(
+                            lines: media.lyrics,
+                            position: snapshot.position,
+                            observedAt: snapshot.observedAt,
+                            isPlaying: snapshot.isPlaying,
+                            isSynced: media.lyricsAreSynced,
+                            timeOffset: media.lyricsTimeOffset
+                        )
+                    }
+                }
+                .frame(maxWidth: .infinity, minHeight: 132, maxHeight: 132)
+            }
+        }
+        .padding(12)
+        .background(moduleSurface())
     }
 
     private func infoCard(title: String, value: String, symbol: String) -> some View {
@@ -297,8 +1392,8 @@ struct NotchView: View {
                 .font(.system(size: 13))
                 .scrollContentBackground(.hidden)
                 .foregroundStyle(.white)
-                .padding(8)
-                .background(.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 14))
+                .padding(10)
+                .background(moduleSurface())
         }
     }
 
@@ -309,83 +1404,274 @@ struct NotchView: View {
                 TextField("Tambah tugas…", text: $newTask)
                     .textFieldStyle(.plain)
                     .padding(10)
-                    .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
+                    .background(moduleSurface(cornerRadius: 12))
                     .onSubmit(addTask)
                 Button(action: addTask) {
                     Image(systemName: "plus")
                         .foregroundStyle(.white)
-                        .frame(width: 34, height: 34)
-                        .background(.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 10))
+                        .frame(width: 36, height: 36)
+                        .background(
+                            LinearGradient(colors: [.cyan.opacity(0.75), .blue.opacity(0.8), .purple.opacity(0.8)], startPoint: .topLeading, endPoint: .bottomTrailing),
+                            in: RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        )
                 }
                 .buttonStyle(.plain)
             }
             ScrollView {
-                VStack(spacing: 6) {
-                    ForEach(Array(tasks.enumerated()), id: \.offset) { index, task in
-                        HStack(spacing: 9) {
-                            Image(systemName: "circle")
-                                .foregroundStyle(.white.opacity(0.48))
-                            Text(task)
-                                .foregroundStyle(.white.opacity(0.9))
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                            Button {
-                                var updated = tasks
-                                updated.remove(at: index)
-                                savedTasks = updated.joined(separator: "\n")
-                            } label: {
-                                Image(systemName: "xmark")
-                                    .foregroundStyle(.white.opacity(0.4))
+                if tasks.isEmpty {
+                    HStack(spacing: 9) {
+                        Image(systemName: "checklist")
+                            .foregroundStyle(.cyan.opacity(0.75))
+                        Text("Tugas baru akan muncul di sini.")
+                            .foregroundStyle(.white.opacity(0.5))
+                    }
+                    .font(.system(size: 11))
+                    .frame(maxWidth: .infinity, minHeight: 54)
+                    .background(moduleSurface(cornerRadius: 12))
+                } else {
+                    VStack(spacing: 6) {
+                        ForEach(Array(tasks.enumerated()), id: \.offset) { index, task in
+                            HStack(spacing: 9) {
+                                Image(systemName: "circle")
+                                    .foregroundStyle(.cyan.opacity(0.7))
+                                Text(task)
+                                    .foregroundStyle(.white.opacity(0.9))
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                Button {
+                                    var updated = tasks
+                                    updated.remove(at: index)
+                                    savedTasks = updated.joined(separator: "\n")
+                                } label: {
+                                    Image(systemName: "xmark")
+                                        .foregroundStyle(.white.opacity(0.4))
+                                }
+                                .buttonStyle(.plain)
                             }
-                            .buttonStyle(.plain)
+                            .font(.system(size: 12))
+                            .padding(10)
+                            .background(moduleSurface(cornerRadius: 12))
                         }
-                        .font(.system(size: 12))
-                        .padding(9)
-                        .background(.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 9))
                     }
                 }
             }
         }
     }
 
-    private var focusContent: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            sectionHeading("Focus timer", subtitle: "Sesi fokus 25 menit")
-            Spacer(minLength: 0)
-            TimelineView(.periodic(from: .now, by: 1)) { context in
-                let remaining = max(0, focusDeadline.map { Int($0.timeIntervalSince(context.date)) } ?? focusSeconds)
-                Text(String(format: "%02d:%02d", remaining / 60, remaining % 60))
-                    .font(.system(size: 56, weight: .light, design: .rounded).monospacedDigit())
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity)
-                    .onChange(of: remaining) { value in
-                        if value == 0 { focusDeadline = nil; focusSeconds = 25 * 60 }
-                    }
+    private var currentStopwatchElapsed: TimeInterval {
+        stopwatchElapsed + (stopwatchStartedAt.map { Date.now.timeIntervalSince($0) } ?? 0)
+    }
+
+    private var stopwatchContent: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                sectionHeading("Stopwatch", subtitle: "Catat waktu tanpa batas")
+                Spacer()
+                Circle()
+                    .fill(stopwatchStartedAt == nil ? .white.opacity(0.2) : Color.green)
+                    .frame(width: 7, height: 7)
+                Text(stopwatchStartedAt == nil ? "SIAP" : "BERJALAN")
+                    .font(.system(size: 9, weight: .semibold, design: .rounded))
+                    .tracking(0.8)
+                    .foregroundStyle(.white.opacity(0.48))
             }
-            HStack(spacing: 10) {
-                Button(focusDeadline == nil ? "Mulai" : "Jeda") {
-                    if let deadline = focusDeadline {
-                        focusSeconds = max(0, Int(deadline.timeIntervalSinceNow))
-                        focusDeadline = nil
+
+            TimelineView(.periodic(from: .now, by: 0.05)) { context in
+                let elapsed = stopwatchElapsed + (stopwatchStartedAt.map { context.date.timeIntervalSince($0) } ?? 0)
+                let progress = (elapsed.truncatingRemainder(dividingBy: 60)) / 60
+                ZStack {
+                    Circle()
+                        .stroke(.white.opacity(0.07), lineWidth: 6)
+                    Circle()
+                        .trim(from: 0, to: progress)
+                        .stroke(
+                            AngularGradient(colors: [.cyan, .blue, .purple], center: .center, startAngle: .degrees(0), endAngle: .degrees(290)),
+                            style: StrokeStyle(lineWidth: 6, lineCap: .round)
+                        )
+                        .rotationEffect(.degrees(-90))
+                    VStack(spacing: 3) {
+                        Text(stopwatchString(elapsed))
+                            .font(.system(size: 34, weight: .light, design: .rounded).monospacedDigit())
+                            .foregroundStyle(.white)
+                            .contentTransition(.numericText())
+                        Text("ELAPSED TIME")
+                            .font(.system(size: 8, weight: .medium))
+                            .tracking(1.7)
+                            .foregroundStyle(.white.opacity(0.35))
+                    }
+                }
+                .frame(width: 154, height: 154)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
+                .background(moduleSurface())
+            }
+
+            HStack(spacing: 8) {
+                Button {
+                    if stopwatchStartedAt == nil {
+                        stopwatchStartedAt = .now
                     } else {
-                        focusDeadline = .now.addingTimeInterval(TimeInterval(focusSeconds))
+                        stopwatchElapsed = currentStopwatchElapsed
+                        stopwatchStartedAt = nil
                     }
+                } label: {
+                    Label(stopwatchStartedAt == nil ? "Mulai" : "Jeda", systemImage: stopwatchStartedAt == nil ? "play.fill" : "pause.fill")
+                        .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(PillButtonStyle())
-                Button("Reset") {
-                    focusDeadline = nil
-                    focusSeconds = 25 * 60
+                .buttonStyle(StopwatchButtonStyle(primary: true))
+                Button {
+                    if stopwatchStartedAt != nil { stopwatchLaps.append(currentStopwatchElapsed) }
+                } label: {
+                    Label("Lap", systemImage: "flag.fill")
+                        .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(PillButtonStyle(secondary: true))
+                .buttonStyle(StopwatchButtonStyle())
+                .disabled(stopwatchStartedAt == nil)
+                Button {
+                    stopwatchStartedAt = nil
+                    stopwatchElapsed = 0
+                    stopwatchLaps = []
+                } label: {
+                    Image(systemName: "arrow.counterclockwise")
+                        .frame(width: 38)
+                }
+                .buttonStyle(StopwatchButtonStyle())
+                .help("Reset stopwatch")
             }
-            .frame(maxWidth: .infinity)
-            Spacer(minLength: 0)
+
+            if !stopwatchLaps.isEmpty {
+                HStack {
+                    Text("LAP").tracking(1)
+                    Spacer()
+                    Text("SPLIT").tracking(1)
+                    Spacer()
+                    Text("TOTAL").tracking(1)
+                }
+                .font(.system(size: 8, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.36))
+                ForEach(stopwatchLaps.indices.suffix(2), id: \.self) { index in
+                    let total = stopwatchLaps[index]
+                    let previous = index == 0 ? 0 : stopwatchLaps[index - 1]
+                    HStack {
+                        Text(String(format: "%02d", index + 1))
+                            .foregroundStyle(.white.opacity(0.44))
+                        Spacer()
+                        Text(stopwatchString(total - previous))
+                            .font(.system(size: 10, design: .rounded).monospacedDigit())
+                            .foregroundStyle(.white.opacity(0.5))
+                        Spacer()
+                        Text(stopwatchString(total))
+                            .font(.system(size: 11, design: .rounded).monospacedDigit())
+                            .foregroundStyle(.white.opacity(0.78))
+                    }
+                    .padding(.vertical, 3)
+                    .overlay(alignment: .bottom) { Rectangle().fill(.white.opacity(0.06)).frame(height: 1) }
+                }
+            }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    private func stopwatchString(_ interval: TimeInterval) -> String {
+        let totalCentiseconds = max(0, Int(interval * 100))
+        let centiseconds = totalCentiseconds % 100
+        let totalSeconds = totalCentiseconds / 100
+        let seconds = totalSeconds % 60
+        let minutes = (totalSeconds / 60) % 60
+        let hours = totalSeconds / 3600
+        if hours > 0 {
+            return String(format: "%02d:%02d:%02d.%02d", hours, minutes, seconds, centiseconds)
+        }
+        return String(format: "%02d:%02d.%02d", minutes, seconds, centiseconds)
     }
 
     private var trayContent: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionHeading("Tray & Clipboard", subtitle: "Akses cepat ke file dan teks")
-            infoCard(title: "File tray", value: "Area simpan file sementara akan ditambahkan di iterasi berikutnya.", symbol: "tray")
+            sectionHeading("File Tray", subtitle: "Tarik file ke NotchMe untuk menyimpannya sementara")
+            HStack(spacing: 8) {
+                Image(systemName: isDropTargeted ? "tray.and.arrow.down.fill" : "tray.and.arrow.down")
+                    .foregroundStyle(isDropTargeted ? .white : .white.opacity(0.55))
+                Text(isDropTargeted ? "Lepaskan untuk menyimpan" : "Drop file ke panel notch")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.white.opacity(0.58))
+                Spacer()
+                if !tray.items.isEmpty {
+                    Button("Bersihkan") { tray.clear() }
+                        .font(.system(size: 10, weight: .medium))
+                        .buttonStyle(.plain)
+                        .foregroundStyle(.white.opacity(0.48))
+                }
+            }
+            .padding(11)
+            .background(moduleSurface(cornerRadius: 13, highlighted: isDropTargeted))
+
+            if tray.items.isEmpty {
+                VStack(spacing: 8) {
+                    Image(systemName: "tray")
+                        .font(.system(size: 25, weight: .light))
+                    Text("Tray kosong")
+                        .font(.system(size: 13, weight: .medium))
+                    Text("Seret satu atau beberapa file ke panel NotchMe.")
+                        .font(.system(size: 11))
+                }
+                .foregroundStyle(.white.opacity(0.62))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .padding(16)
+                .background(moduleSurface())
+            } else {
+                ScrollView {
+                    VStack(spacing: 6) {
+                        ForEach(tray.items) { item in
+                            HStack(spacing: 9) {
+                                Image(systemName: item.symbol)
+                                    .foregroundStyle(.white.opacity(0.55))
+                                Text(item.name)
+                                    .font(.system(size: 11, weight: .medium))
+                                    .foregroundStyle(.white.opacity(0.9))
+                                    .lineLimit(1)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                if item.isFile {
+                                    let url = URL(fileURLWithPath: item.path)
+                                    Button { tray.preview(url) } label: {
+                                        Image(systemName: "eye")
+                                    }
+                                    .help("Quick Look")
+                                    .buttonStyle(.plain)
+                                    ShareLink(item: url) {
+                                        Image(systemName: "square.and.arrow.up")
+                                    }
+                                    .help("Bagikan atau AirDrop")
+                                } else {
+                                    Button { tray.activate(item) } label: {
+                                        Image(systemName: item.kind == "link" ? "arrow.up.right" : "doc.on.doc")
+                                    }
+                                    .help(item.kind == "link" ? "Buka tautan" : "Salin teks")
+                                    .buttonStyle(.plain)
+                                }
+                                Button { tray.remove(item) } label: {
+                                    Image(systemName: "xmark")
+                                }
+                                .help("Hapus dari tray")
+                                .buttonStyle(.plain)
+                            }
+                            .font(.system(size: 11))
+                            .padding(9)
+                            .background(moduleSurface(cornerRadius: 12))
+                            .contextMenu {
+                                if item.isFile {
+                                    let url = URL(fileURLWithPath: item.path)
+                                    Button("Quick Look") { tray.preview(url) }
+                                    ShareLink(item: url) { Label("Bagikan / AirDrop", systemImage: "square.and.arrow.up") }
+                                } else {
+                                    Button(item.kind == "link" ? "Buka tautan" : "Salin teks") { tray.activate(item) }
+                                }
+                                Button("Hapus dari tray", role: .destructive) { tray.remove(item) }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Divider().overlay(.white.opacity(0.1))
             VStack(alignment: .leading, spacing: 8) {
                 Text("Clipboard teks")
                     .font(.system(size: 11, weight: .medium))
@@ -401,7 +1687,7 @@ struct NotchView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(12)
-            .background(.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 14))
+            .background(moduleSurface())
         }
     }
 
@@ -412,11 +1698,837 @@ struct NotchView: View {
         }
     }
 
+    private func moduleSurface(cornerRadius: CGFloat = 16, highlighted: Bool = false) -> some View {
+        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+            .fill(highlighted ? Color.cyan.opacity(0.11) : Color.white.opacity(0.055))
+            .overlay {
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .stroke(highlighted ? Color.cyan.opacity(0.28) : Color.white.opacity(0.065), lineWidth: 1)
+            }
+    }
+
     private func addTask() {
         let trimmed = newTask.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         savedTasks = (tasks + [trimmed]).joined(separator: "\n")
         newTask = ""
+    }
+
+    private func toggleLyrics() {
+        showLyrics.toggle()
+        if showLyrics { media.requestLyrics() }
+    }
+}
+
+private struct MiniVisualizer: View {
+    let isPlaying: Bool
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 0.18, paused: !isPlaying)) { context in
+            HStack(alignment: .center, spacing: 2) {
+                ForEach(0..<5, id: \.self) { index in
+                    let phase = context.date.timeIntervalSinceReferenceDate * 7 + Double(index) * 1.15
+                    let height = isPlaying ? 3 + (sin(phase) + 1) * 5 : 3
+                    Capsule()
+                        .fill(.white.opacity(0.8))
+                        .frame(width: 2, height: CGFloat(height))
+                }
+            }
+            .frame(width: 18, height: 14)
+        }
+        .accessibilityLabel(isPlaying ? "Musik sedang diputar" : "Musik dijeda")
+    }
+}
+
+@MainActor
+private final class MediaManager: ObservableObject {
+    @Published private(set) var snapshot: MediaSnapshot?
+    @Published private(set) var artwork: Data?
+    @Published private(set) var message: String?
+    @Published private(set) var needsAutomationPermission = false
+    @Published private(set) var lyrics: [LyricLine] = []
+    @Published private(set) var lyricsAreSynced = false
+    @Published private(set) var isLoadingLyrics = false
+    @Published private(set) var lyricsMessage: String?
+    @Published private(set) var lyricTrackID = ""
+    @Published private(set) var lyricsTimeOffset = UserDefaults.standard.double(forKey: "notchme.lyrics.timeOffset")
+    private let observer = MediaObserver()
+    private let lyricsService = LyricsService()
+    private var artworkTrackKey = ""
+    private var lyricTrackKey = ""
+    private var lyricsLookupKey = ""
+    private var lyricsTask: Task<Void, Never>?
+
+    var currentLyricIndex: Int? {
+        guard !lyrics.isEmpty else { return nil }
+        guard lyricsAreSynced, let snapshot else { return 0 }
+        return LyricsSyncEngine.activeIndex(
+            lines: lyrics,
+            elapsed: snapshot.position(at: .now),
+            timeOffset: lyricsTimeOffset
+        )
+    }
+
+    var currentLyric: String? {
+        guard let index = currentLyricIndex, lyrics.indices.contains(index) else { return nil }
+        return lyrics[index].text
+    }
+
+    func refresh(player: String) async {
+        let observation = await observer.read(player: player)
+        guard let currentSnapshot = observation.snapshot else {
+            snapshot = nil
+            artwork = nil
+            artworkTrackKey = ""
+            clearLyrics()
+            message = observation.message
+            needsAutomationPermission = observation.needsAutomationPermission
+            return
+        }
+
+        let trackKey = "\(player)|\(currentSnapshot.title)|\(currentSnapshot.artist)|\(currentSnapshot.album)"
+        if player == "Music", trackKey != artworkTrackKey {
+            artwork = await observer.artwork(for: player)
+            artworkTrackKey = trackKey
+        } else if player != "Music" {
+            artwork = nil
+            artworkTrackKey = trackKey
+        }
+        snapshot = currentSnapshot
+        let lyricKey = "\(currentSnapshot.title)|\(currentSnapshot.artist)|\(currentSnapshot.album)"
+        if lyricKey != lyricTrackKey {
+            lyricTrackKey = lyricKey
+            lyricTrackID = lyricKey
+            lyricsTask?.cancel()
+            lyricsTask = nil
+            lyrics = []
+            lyricsAreSynced = false
+            lyricsLookupKey = ""
+            isLoadingLyrics = false
+            lyricsMessage = nil
+        }
+        message = nil
+        needsAutomationPermission = false
+    }
+
+    private func clearLyrics() {
+        lyricsTask?.cancel()
+        lyricsTask = nil
+        lyricTrackKey = ""
+        lyricTrackID = ""
+        lyricsLookupKey = ""
+        lyrics = []
+        lyricsAreSynced = false
+        isLoadingLyrics = false
+        lyricsMessage = nil
+    }
+
+    func requestLyrics() {
+        guard let snapshot else {
+            lyricsMessage = "Putar lagu untuk mencari lirik."
+            return
+        }
+        let key = "\(snapshot.title)|\(snapshot.artist)|\(snapshot.album)"
+        guard lyricsLookupKey != key else { return }
+        lyricsLookupKey = key
+        lyricsTask?.cancel()
+        isLoadingLyrics = true
+        lyricsMessage = "Mencari lirik…"
+        lyricsTask = Task { await fetchLyrics(for: snapshot, key: key) }
+    }
+
+    private func fetchLyrics(for track: MediaSnapshot, key: String) async {
+        defer {
+            if lyricTrackKey == key { isLoadingLyrics = false }
+        }
+        do {
+            let document = try await lyricsService.lyrics(for: LyricsTrack(snapshot: track))
+            guard lyricTrackKey == key else { return }
+            lyrics = document.lines
+            lyricsAreSynced = document.isSynced
+            lyricsMessage = nil
+        } catch is CancellationError {
+            return
+        } catch {
+            guard lyricTrackKey == key else { return }
+            lyrics = []
+            lyricsAreSynced = false
+            let description = String(describing: error)
+            lyricsMessage = description.contains("notFound")
+                ? "Lirik untuk lagu ini tidak ditemukan."
+                : "Lirik tidak dapat dimuat. Periksa koneksi internet."
+        }
+    }
+
+    func command(_ command: String, player: String) async {
+        await observer.send(command, to: player)
+        await refresh(player: player)
+    }
+
+    func seek(to seconds: Double, player: String) async {
+        await observer.seek(to: seconds, in: player)
+        await refresh(player: player)
+    }
+
+    func adjustLyricsOffset(by amount: TimeInterval) {
+        lyricsTimeOffset = min(5, max(-5, lyricsTimeOffset + amount))
+        UserDefaults.standard.set(lyricsTimeOffset, forKey: "notchme.lyrics.timeOffset")
+    }
+}
+
+private struct TrayItemRecord: Codable, Identifiable {
+    let id: UUID
+    let name: String
+    let path: String
+    var kind: String?
+    var payload: String?
+
+    var isFile: Bool { kind == nil || kind == "file" }
+    var symbol: String {
+        switch kind {
+        case "link": "link"
+        case "text": "text.alignleft"
+        default: "doc.fill"
+        }
+    }
+}
+
+@MainActor
+private final class TrayManager: NSObject, ObservableObject, @preconcurrency QLPreviewPanelDataSource {
+    @Published private(set) var items: [TrayItemRecord]
+    private let storageKey = "notchme.tray.items"
+    private var previewItems: [NSURL] = []
+
+    override init() {
+        if let data = UserDefaults.standard.data(forKey: storageKey),
+           let decoded = try? JSONDecoder().decode([TrayItemRecord].self, from: data) {
+            items = decoded.filter { !$0.isFile || FileManager.default.fileExists(atPath: $0.path) }
+        } else {
+            items = []
+        }
+        super.init()
+        persist()
+    }
+
+    func preview(_ url: URL) {
+        guard let panel = QLPreviewPanel.shared() else { return }
+        previewItems = [url as NSURL]
+        panel.dataSource = self
+        panel.reloadData()
+        panel.makeKeyAndOrderFront(nil)
+    }
+
+    func numberOfPreviewItems(in panel: QLPreviewPanel!) -> Int {
+        previewItems.count
+    }
+
+    func previewPanel(_ panel: QLPreviewPanel!, previewItemAt index: Int) -> QLPreviewItem! {
+        previewItems[index]
+    }
+
+    func receive(_ providers: [NSItemProvider]) {
+        for provider in providers {
+            if provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) {
+                provider.loadItem(forTypeIdentifier: UTType.fileURL.identifier, options: nil) { [weak self] item, _ in
+                let url: URL?
+                if let value = item as? URL {
+                    url = value
+                } else if let value = item as? NSURL {
+                    url = value as URL
+                } else if let data = item as? Data {
+                    url = URL(dataRepresentation: data, relativeTo: nil)
+                } else {
+                    url = nil
+                }
+                guard let url, url.isFileURL else { return }
+                Task { @MainActor [weak self] in self?.store(url) }
+                }
+            } else if provider.hasItemConformingToTypeIdentifier(UTType.url.identifier) {
+                provider.loadItem(forTypeIdentifier: UTType.url.identifier, options: nil) { [weak self] item, _ in
+                    let url = (item as? URL) ?? (item as? NSURL).map { $0 as URL }
+                        ?? (item as? Data).flatMap { URL(dataRepresentation: $0, relativeTo: nil) }
+                    guard let url, Self.isSafeWebURL(url) else { return }
+                    Task { @MainActor [weak self] in self?.store(link: url) }
+                }
+            } else if provider.hasItemConformingToTypeIdentifier(UTType.utf8PlainText.identifier) {
+                provider.loadItem(forTypeIdentifier: UTType.utf8PlainText.identifier, options: nil) { [weak self] item, _ in
+                    let text = (item as? String) ?? (item as? Data).flatMap { String(data: $0, encoding: .utf8) }
+                    guard let text else { return }
+                    Task { @MainActor [weak self] in self?.store(text: text) }
+                }
+            }
+        }
+    }
+
+    func remove(_ item: TrayItemRecord) {
+        if item.isFile { removeStoredFile(at: item.path) }
+        items.removeAll { $0.id == item.id }
+        persist()
+    }
+
+    func clear() {
+        for item in items where item.isFile { removeStoredFile(at: item.path) }
+        items = []
+        persist()
+    }
+
+    private func store(_ source: URL) {
+        let manager = FileManager.default
+        let folder = shelfStorageDirectory
+        do {
+            try manager.createDirectory(at: folder, withIntermediateDirectories: true)
+            let destination = folder.appendingPathComponent("\(UUID().uuidString)-\(source.lastPathComponent)")
+            try manager.copyItem(at: source, to: destination)
+            items.insert(TrayItemRecord(id: UUID(), name: source.lastPathComponent, path: destination.path, kind: "file", payload: nil), at: 0)
+            persist()
+        } catch {
+            // A failed copy leaves the shelf unchanged; the original file stays untouched.
+        }
+    }
+
+    func store(link: URL) {
+        guard Self.isSafeWebURL(link) else { return }
+        insert(name: link.host ?? link.absoluteString, kind: "link", payload: link.absoluteString)
+    }
+
+    func store(text: String) {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let value = String(trimmed.prefix(16_384))
+        guard !value.isEmpty else { return }
+        if !value.contains(where: \.isNewline), !value.contains(" "),
+           let url = URL(string: value), Self.isSafeWebURL(url) {
+            store(link: url)
+        } else {
+            let firstLine = value.split(whereSeparator: \.isNewline).first.map(String.init) ?? value
+            let title = firstLine.count > 40 ? String(firstLine.prefix(40)) + "…" : firstLine
+            insert(name: title, kind: "text", payload: value)
+        }
+    }
+
+    func activate(_ item: TrayItemRecord) {
+        switch item.kind {
+        case "link":
+            guard let payload = item.payload, let url = URL(string: payload), Self.isSafeWebURL(url) else { return }
+            NSWorkspace.shared.open(url)
+        case "text":
+            guard let payload = item.payload else { return }
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(payload, forType: .string)
+        default:
+            break
+        }
+    }
+
+    private func insert(name: String, kind: String, payload: String) {
+        let alreadyPresent = items.contains { $0.kind == kind && $0.payload == payload }
+        guard !alreadyPresent else { return }
+        items.insert(TrayItemRecord(id: UUID(), name: name, path: "", kind: kind, payload: payload), at: 0)
+        persist()
+    }
+
+    private var shelfStorageDirectory: URL {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Application Support", isDirectory: true)
+        return base.appendingPathComponent("NotchMe/Tray", isDirectory: true)
+    }
+
+    private func removeStoredFile(at path: String) {
+        let root = shelfStorageDirectory.standardizedFileURL.path + "/"
+        let candidate = URL(fileURLWithPath: path).standardizedFileURL
+        guard candidate.path.hasPrefix(root) else { return }
+        try? FileManager.default.removeItem(at: candidate)
+    }
+
+    private nonisolated static func isSafeWebURL(_ url: URL) -> Bool {
+        guard let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https" else { return false }
+        return url.host != nil
+    }
+
+    private func persist() {
+        guard let data = try? JSONEncoder().encode(items) else { return }
+        UserDefaults.standard.set(data, forKey: storageKey)
+    }
+}
+
+private struct CaptureSessionBox: @unchecked Sendable {
+    let value: AVCaptureSession
+}
+
+@MainActor
+private final class CameraManager: ObservableObject {
+    @Published private(set) var session: AVCaptureSession?
+    @Published private(set) var status = "Kamera belum dimulai."
+    @Published private(set) var needsPermission = false
+    private let captureQueue = DispatchQueue(label: "dev.notchme.camera", qos: .userInitiated)
+
+    func start() async {
+        guard session == nil else { return }
+        let authorization = AVCaptureDevice.authorizationStatus(for: .video)
+        let allowed: Bool
+        switch authorization {
+        case .authorized:
+            allowed = true
+        case .notDetermined:
+            allowed = await AVCaptureDevice.requestAccess(for: .video)
+        default:
+            allowed = false
+        }
+
+        guard allowed else {
+            needsPermission = true
+            status = "Izinkan akses kamera di System Settings → Privacy & Security → Camera."
+            return
+        }
+
+        needsPermission = false
+        status = "Menyiapkan kamera…"
+        let box: CaptureSessionBox? = await withCheckedContinuation { continuation in
+            captureQueue.async {
+                continuation.resume(returning: Self.makeSession())
+            }
+        }
+        guard let box else {
+            status = "Kamera tidak tersedia atau gagal dimulai."
+            return
+        }
+        session = box.value
+        status = "Kamera aktif."
+    }
+
+    func stop() {
+        guard let current = session else { return }
+        session = nil
+        status = "Kamera berhenti."
+        let box = CaptureSessionBox(value: current)
+        captureQueue.async { box.value.stopRunning() }
+    }
+
+    nonisolated private static func makeSession() -> CaptureSessionBox? {
+        guard let device = AVCaptureDevice.default(for: .video),
+              let input = try? AVCaptureDeviceInput(device: device) else { return nil }
+        let session = AVCaptureSession()
+        session.beginConfiguration()
+        session.sessionPreset = .high
+        guard session.canAddInput(input) else {
+            session.commitConfiguration()
+            return nil
+        }
+        session.addInput(input)
+        session.commitConfiguration()
+        session.startRunning()
+        return CaptureSessionBox(value: session)
+    }
+}
+
+private struct CameraPreview: NSViewRepresentable {
+    let session: AVCaptureSession
+
+    func makeNSView(context: Context) -> CameraPreviewHostView {
+        CameraPreviewHostView(session: session)
+    }
+
+    func updateNSView(_ view: CameraPreviewHostView, context: Context) {
+        view.previewLayer.session = session
+    }
+}
+
+private final class CameraPreviewHostView: NSView {
+    let previewLayer: AVCaptureVideoPreviewLayer
+
+    init(session: AVCaptureSession) {
+        previewLayer = AVCaptureVideoPreviewLayer(session: session)
+        super.init(frame: .zero)
+        wantsLayer = true
+        layer = previewLayer
+        previewLayer.videoGravity = .resizeAspectFill
+        if let connection = previewLayer.connection, connection.isVideoMirroringSupported {
+            connection.automaticallyAdjustsVideoMirroring = false
+            connection.isVideoMirrored = true
+        }
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) is not supported")
+    }
+
+    override func layout() {
+        super.layout()
+        previewLayer.frame = bounds
+    }
+}
+
+private struct CalendarEventItem: Identifiable {
+    let id: String
+    let title: String
+    let start: Date
+}
+
+@MainActor
+private final class CalendarManager: ObservableObject {
+    @Published private(set) var events: [CalendarEventItem] = []
+    @Published private(set) var status = "Buka tab Calendar untuk memuat acara."
+    @Published private(set) var needsPermission = false
+    private let eventStore = EKEventStore()
+
+    func loadUpcomingEvents() async {
+        let currentStatus = EKEventStore.authorizationStatus(for: .event)
+        let hasAccess: Bool
+        if #available(macOS 14.0, *) {
+            hasAccess = currentStatus == .fullAccess || currentStatus == .authorized
+        } else {
+            hasAccess = currentStatus == .authorized
+        }
+
+        if hasAccess {
+            fetchEvents()
+            return
+        }
+
+        guard currentStatus == .notDetermined else {
+            needsPermission = true
+            status = "Akses kalender belum diizinkan."
+            return
+        }
+
+        let granted: Bool
+        if #available(macOS 14.0, *) {
+            granted = (try? await eventStore.requestFullAccessToEvents()) ?? false
+        } else {
+            granted = await withCheckedContinuation { continuation in
+                eventStore.requestAccess(to: .event) { allowed, _ in
+                    continuation.resume(returning: allowed)
+                }
+            }
+        }
+
+        needsPermission = !granted
+        if granted {
+            fetchEvents()
+        } else {
+            status = "NotchMe belum mendapat izin kalender."
+        }
+    }
+
+    private func fetchEvents() {
+        let start = Date()
+        guard let end = Calendar.current.date(byAdding: .day, value: 7, to: start) else { return }
+        let predicate = eventStore.predicateForEvents(withStart: start, end: end, calendars: nil)
+        events = eventStore.events(matching: predicate)
+            .sorted { $0.startDate < $1.startDate }
+            .prefix(6)
+            .map { CalendarEventItem(id: $0.eventIdentifier ?? UUID().uuidString, title: $0.title ?? "Acara", start: $0.startDate) }
+        status = events.isEmpty ? "Tidak ada acara dalam 7 hari ke depan." : ""
+        needsPermission = false
+    }
+}
+
+private struct SettingsView: View {
+    @AppStorage("notchme.displayName") private var displayName = "Automatic"
+    @AppStorage("notchme.hoverDelayMs") private var hoverDelayMs = 200
+    @AppStorage("notchme.appearance.style") private var appearanceStyle = "bezel"
+    @AppStorage("notchme.appearance.glass") private var glassAppearance = false
+    @AppStorage("notchme.module.media") private var mediaEnabled = true
+    @AppStorage("notchme.module.tray") private var trayEnabled = true
+    @AppStorage("notchme.module.mirror") private var mirrorEnabled = true
+    @AppStorage("notchme.module.calendar") private var calendarEnabled = true
+    @AppStorage("notchme.module.notes") private var notesEnabled = true
+    @AppStorage("notchme.module.tasks") private var tasksEnabled = true
+    @AppStorage("notchme.module.stopwatch") private var stopwatchEnabled = true
+    @AppStorage("notchme.position.horizontal") private var horizontalOffset = 0.0
+    @AppStorage("notchme.position.vertical") private var verticalOffset = 0.0
+    @AppStorage("notchme.position.scale") private var panelScale = 1.0
+    @State private var launchAtLoginEnabled = false
+    @State private var loginError: String?
+
+    private var displayNames: [String] {
+        ["Automatic"] + NSScreen.screens.map(\.localizedName)
+    }
+
+    var body: some View {
+        TabView {
+            generalSettings
+                .tabItem { Label("General", systemImage: "slider.horizontal.3") }
+            positionSettings
+                .tabItem { Label("Posisi", systemImage: "move.3d") }
+            moduleSettings
+                .tabItem { Label("Modules", systemImage: "square.grid.2x2") }
+            appearanceSettings
+                .tabItem { Label("Appearance", systemImage: "circle.lefthalf.filled") }
+            aboutSettings
+                .tabItem { Label("About", systemImage: "info.circle") }
+        }
+        .frame(width: 500, height: 340)
+        .padding(16)
+        .onAppear {
+            launchAtLoginEnabled = SMAppService.mainApp.status == .enabled
+        }
+    }
+
+    private var generalSettings: some View {
+        Form {
+            Picker("Display", selection: $displayName) {
+                ForEach(displayNames, id: \.self) { name in Text(name).tag(name) }
+            }
+            VStack(alignment: .leading, spacing: 5) {
+                HStack {
+                    Text("Hover delay")
+                    Spacer()
+                    Text("\(hoverDelayMs) ms").foregroundStyle(.secondary).monospacedDigit()
+                }
+                Slider(value: Binding(
+                    get: { Double(hoverDelayMs) },
+                    set: { hoverDelayMs = Int($0) }
+                ), in: 100...600, step: 50)
+            }
+            Toggle("Buka NotchMe saat login", isOn: $launchAtLoginEnabled)
+                .onChange(of: launchAtLoginEnabled) { enabled in
+                    do {
+                        if enabled { try SMAppService.mainApp.register() }
+                        else { try SMAppService.mainApp.unregister() }
+                        loginError = nil
+                    } catch {
+                        loginError = error.localizedDescription
+                        launchAtLoginEnabled = SMAppService.mainApp.status == .enabled
+                    }
+                }
+            if let loginError {
+                Text(loginError).font(.caption).foregroundStyle(.red)
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    private var moduleSettings: some View {
+        Form {
+            Toggle("Media", isOn: $mediaEnabled)
+            Toggle("File Tray", isOn: $trayEnabled)
+            Toggle("Quick Mirror", isOn: $mirrorEnabled)
+            Toggle("Calendar", isOn: $calendarEnabled)
+            Toggle("Notes", isOn: $notesEnabled)
+            Toggle("To-dos", isOn: $tasksEnabled)
+            Toggle("Stopwatch", isOn: $stopwatchEnabled)
+        }
+        .formStyle(.grouped)
+    }
+
+    private var positionSettings: some View {
+        Form {
+            Section {
+                positionPreview
+                    .frame(height: 104)
+                    .listRowInsets(EdgeInsets(top: 2, leading: 4, bottom: 2, trailing: 4))
+            } header: {
+                Text("Pratinjau langsung")
+            }
+
+            Section("Posisi panel") {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        Text("Kiri / kanan")
+                        Spacer()
+                        Text(offsetLabel(horizontalOffset))
+                            .foregroundStyle(.secondary)
+                            .monospacedDigit()
+                    }
+                    Slider(value: $horizontalOffset, in: -300...300, step: 1)
+                }
+
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        Text("Atas / bawah")
+                        Spacer()
+                        Text(offsetLabel(verticalOffset))
+                            .foregroundStyle(.secondary)
+                            .monospacedDigit()
+                    }
+                    Slider(value: $verticalOffset, in: -200...300, step: 1)
+                    Text("Nilai positif menggeser panel ke bawah.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            Section("Ukuran") {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        Text("Skala")
+                        Spacer()
+                        Text("\(Int((panelScale * 100).rounded()))%")
+                            .foregroundStyle(.secondary)
+                            .monospacedDigit()
+                    }
+                    Slider(value: $panelScale, in: 0.7...1.4, step: 0.05)
+                }
+            }
+
+            HStack {
+                Spacer()
+                Button("Reset ke default") {
+                    horizontalOffset = 0
+                    verticalOffset = 0
+                    panelScale = 1
+                }
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    private var positionPreview: some View {
+        GeometryReader { geometry in
+            let scale = CGFloat(panelScale)
+            let panelWidth = min(260 * scale, geometry.size.width - 16)
+            let panelHeight = 76 * scale
+            let centerX = geometry.size.width / 2 + CGFloat(horizontalOffset) * 0.22
+            let top = min(max(2, 8 + CGFloat(verticalOffset) * 0.12), geometry.size.height - panelHeight - 2)
+
+            ZStack(alignment: .topLeading) {
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(LinearGradient(
+                        colors: [Color(red: 0.14, green: 0.17, blue: 0.23), Color(red: 0.075, green: 0.09, blue: 0.13)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ))
+                RoundedRectangle(cornerRadius: 5, style: .continuous)
+                    .fill(.black)
+                    .frame(width: 76, height: 14)
+                    .position(x: geometry.size.width / 2, y: 5)
+
+                positionPreviewPanel(width: panelWidth, height: panelHeight)
+                    .position(x: centerX, y: top + panelHeight / 2)
+
+                Circle()
+                    .fill(Color.cyan.opacity(0.82))
+                    .frame(width: 3, height: 3)
+                    .position(x: centerX, y: top + 5)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(.white.opacity(0.1), lineWidth: 1))
+        }
+    }
+
+    private func positionPreviewPanel(width: CGFloat, height: CGFloat) -> some View {
+        VStack(spacing: 6) {
+            HStack(spacing: 6) {
+                Text("✦  Nook")
+                    .font(.system(size: 7, weight: .semibold))
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(.white.opacity(0.13), in: Capsule())
+                Text("▱  Tray")
+                    .font(.system(size: 7, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.55))
+                Spacer()
+                Image(systemName: "gearshape.fill")
+                    .font(.system(size: 8, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.6))
+            }
+
+            HStack(spacing: 5) {
+                HStack(spacing: 4) {
+                    RoundedRectangle(cornerRadius: 4)
+                        .fill(.pink.opacity(0.75))
+                        .frame(width: 24, height: 31)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Media")
+                        Text("Now Playing")
+                            .fontWeight(.semibold)
+                    }
+                    .font(.system(size: 6))
+                    .lineLimit(1)
+                }
+                Rectangle().fill(.white.opacity(0.15)).frame(width: 1, height: 31)
+                VStack(spacing: 3) {
+                    HStack {
+                        Text("Dec").font(.system(size: 10, weight: .bold))
+                        Spacer()
+                        Text("M   T   W   T   F   S   S")
+                            .font(.system(size: 5, weight: .medium))
+                            .foregroundStyle(.white.opacity(0.55))
+                    }
+                    Text("30   1   2   3   4   5   6")
+                        .font(.system(size: 7, weight: .medium, design: .rounded))
+                        .foregroundStyle(.white.opacity(0.8))
+                }
+                Rectangle().fill(.white.opacity(0.15)).frame(width: 1, height: 31)
+                Image(systemName: "web.camera.fill")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.7))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(.white.opacity(0.1), in: Circle())
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.top, 14)
+        .padding(.bottom, 8)
+        .frame(width: width, height: height, alignment: .top)
+        .foregroundStyle(.white)
+        .background {
+            UnevenRoundedRectangle(topLeadingRadius: 0, bottomLeadingRadius: 16, bottomTrailingRadius: 16, topTrailingRadius: 0)
+                .fill(.black)
+        }
+        .clipped()
+    }
+
+    private func offsetLabel(_ value: Double) -> String {
+        let rounded = Int(value.rounded())
+        return rounded > 0 ? "+\(rounded) pt" : "\(rounded) pt"
+    }
+
+    private var appearanceSettings: some View {
+        Form {
+            Picker("Saat kursor menyentuh notch", selection: $appearanceStyle) {
+                Label("Blend with Bezel", systemImage: "rectangle.topthird.inset.filled").tag("bezel")
+                Label("Dynamic Island", systemImage: "capsule").tag("island")
+            }
+            Toggle("Glass material", isOn: $glassAppearance)
+            Text("Bezel menyatu dengan notch MacBook. Dynamic Island tampil sebagai pill terpisah dengan bayangan.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .formStyle(.grouped)
+    }
+
+    private var aboutSettings: some View {
+        VStack(spacing: 8) {
+            Image(systemName: "sparkle")
+                .font(.system(size: 30, weight: .light))
+            Text("NotchMe")
+                .font(.system(size: 20, weight: .semibold))
+            Text("Versi 0.1 · Gratis dan open-source")
+                .font(.system(size: 12))
+                .foregroundStyle(.secondary)
+            Text("Lokal di Mac. Tanpa akun, analytics, atau server.")
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+private struct StopwatchButtonStyle: ButtonStyle {
+    var primary = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 11, weight: .semibold))
+            .foregroundStyle(.white.opacity(primary ? 1 : 0.78))
+            .padding(.horizontal, primary ? 15 : 10)
+            .padding(.vertical, 10)
+            .background {
+                if primary {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(LinearGradient(colors: [Color.blue.opacity(0.86), Color.purple.opacity(0.78)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                } else {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(.white.opacity(0.075))
+                }
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .stroke(.white.opacity(primary ? 0.18 : 0.07), lineWidth: 1)
+            }
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
 

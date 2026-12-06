@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>en</string>
+    <key>CFBundleExecutable</key>
+    <string>NotchMe</string>
+    <key>CFBundleIdentifier</key>
+    <string>dev.notchme.app</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleName</key>
+    <string>NotchMe</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>0.1.0</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>13.0</string>
+    <key>LSUIElement</key>
+    <true/>
+    <key>NSAppleEventsUsageDescription</key>
+    <string>NotchMe reads the selected music player's current track while running to show live notch activity, and sends playback controls when you use them.</string>
+    <key>NSCameraUsageDescription</key>
+    <string>NotchMe uses the camera only while Quick Mirror is open.</string>
+    <key>NSCalendarsUsageDescription</key>
+    <string>NotchMe reads upcoming events only when the Calendar tab is opened.</string>
+    <key>NSCalendarsFullAccessUsageDescription</key>
+    <string>NotchMe reads upcoming events only when the Calendar tab is opened.</string>
+    <key>NSPrincipalClass</key>
+    <string>NSApplication</string>
+</dict>
+</plist>

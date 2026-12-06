@@ -1,0 +1,66 @@
+{
+  "" : {
+    "const-values" : "/Users/macbookair/Documents/KULIAH/NOTCHME/build/DerivedData-arm64/Build/Intermediates.noindex/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/NotchMe-primary.swiftconstvalues",
+    "dependencies" : "/Users/macbookair/Documents/KULIAH/NOTCHME/build/DerivedData-arm64/Build/Intermediates.noindex/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/NotchMe-primary.d",
+    "diagnostics" : "/Users/macbookair/Documents/KULIAH/NOTCHME/build/DerivedData-arm64/Build/Intermediates.noindex/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/NotchMe-primary.dia",
+    "emit-module-dependencies" : "/Users/macbookair/Documents/KULIAH/NOTCHME/build/DerivedData-arm64/Build/Intermediates.noindex/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/NotchMe-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/macbookair/Documents/KULIAH/NOTCHME/build/DerivedData-arm64/Build/Intermediates.noindex/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/NotchMe-primary-emit-module.dia",
+    "pch" : "/Users/macbookair/Documents/KULIAH/NOTCHME/build/DerivedData-arm64/Build/Intermediates.noindex/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/NotchMe-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/macbookair/Documents/KULIAH/NOTCHME/build/DerivedData-arm64/Build/Intermediates.noindex/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/NotchMe-primary.swiftdeps"
+  },
+  "/Users/macbookair/Documents/KULIAH/NOTCHME/Sources/NotchMe/GlobalHotKey.swift" : {
+    "index-unit-output-path" : "/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/GlobalHotKey.o",
+    "llvm-bc" : "/Users/macbookair/Documents/KULIAH/NOTCHME/build/DerivedData-arm64/Build/Intermediates.noindex/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/GlobalHotKey.bc",
+    "object" : "/Users/macbookair/Documents/KULIAH/NOTCHME/build/DerivedData-arm64/Build/Intermediates.noindex/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/GlobalHotKey.o"
+  },
+  "/Users/macbookair/Documents/KULIAH/NOTCHME/Sources/NotchMe/LRCParser.swift" : {
+    "index-unit-output-path" : "/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/LRCParser.o",
+    "llvm-bc" : "/Users/macbookair/Documents/KULIAH/NOTCHME/build/DerivedData-arm64/Build/Intermediates.noindex/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/LRCParser.bc",
+    "object" : "/Users/macbookair/Documents/KULIAH/NOTCHME/build/DerivedData-arm64/Build/Intermediates.noindex/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/LRCParser.o"
+  },
+  "/Users/macbookair/Documents/KULIAH/NOTCHME/Sources/NotchMe/LyricsModels.swift" : {
+    "index-unit-output-path" : "/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/LyricsModels.o",
+    "llvm-bc" : "/Users/macbookair/Documents/KULIAH/NOTCHME/build/DerivedData-arm64/Build/Intermediates.noindex/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/LyricsModels.bc",
+    "object" : "/Users/macbookair/Documents/KULIAH/NOTCHME/build/DerivedData-arm64/Build/Intermediates.noindex/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/LyricsModels.o"
+  },
+  "/Users/macbookair/Documents/KULIAH/NOTCHME/Sources/NotchMe/LyricsService.swift" : {
+    "index-unit-output-path" : "/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/LyricsService.o",
+    "llvm-bc" : "/Users/macbookair/Documents/KULIAH/NOTCHME/build/DerivedData-arm64/Build/Intermediates.noindex/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/LyricsService.bc",
+    "object" : "/Users/macbookair/Documents/KULIAH/NOTCHME/build/DerivedData-arm64/Build/Intermediates.noindex/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/LyricsService.o"
+  },
+  "/Users/macbookair/Documents/KULIAH/NOTCHME/Sources/NotchMe/LyricsSyncEngine.swift" : {
+    "index-unit-output-path" : "/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/LyricsSyncEngine.o",
+    "llvm-bc" : "/Users/macbookair/Documents/KULIAH/NOTCHME/build/DerivedData-arm64/Build/Intermediates.noindex/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/LyricsSyncEngine.bc",
+    "object" : "/Users/macbookair/Documents/KULIAH/NOTCHME/build/DerivedData-arm64/Build/Intermediates.noindex/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/LyricsSyncEngine.o"
+  },
+  "/Users/macbookair/Documents/KULIAH/NOTCHME/Sources/NotchMe/MediaObserver.swift" : {
+    "index-unit-output-path" : "/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/MediaObserver.o",
+    "llvm-bc" : "/Users/macbookair/Documents/KULIAH/NOTCHME/build/DerivedData-arm64/Build/Intermediates.noindex/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/MediaObserver.bc",
+    "object" : "/Users/macbookair/Documents/KULIAH/NOTCHME/build/DerivedData-arm64/Build/Intermediates.noindex/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/MediaObserver.o"
+  },
+  "/Users/macbookair/Documents/KULIAH/NOTCHME/Sources/NotchMe/NotchMeGeometry.swift" : {
+    "index-unit-output-path" : "/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/NotchMeGeometry.o",
+    "llvm-bc" : "/Users/macbookair/Documents/KULIAH/NOTCHME/build/DerivedData-arm64/Build/Intermediates.noindex/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/NotchMeGeometry.bc",
+    "object" : "/Users/macbookair/Documents/KULIAH/NOTCHME/build/DerivedData-arm64/Build/Intermediates.noindex/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/NotchMeGeometry.o"
+  },
+  "/Users/macbookair/Documents/KULIAH/NOTCHME/Sources/NotchMe/NotchMePanel.swift" : {
+    "index-unit-output-path" : "/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/NotchMePanel.o",
+    "llvm-bc" : "/Users/macbookair/Documents/KULIAH/NOTCHME/build/DerivedData-arm64/Build/Intermediates.noindex/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/NotchMePanel.bc",
+    "object" : "/Users/macbookair/Documents/KULIAH/NOTCHME/build/DerivedData-arm64/Build/Intermediates.noindex/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/NotchMePanel.o"
+  },
+  "/Users/macbookair/Documents/KULIAH/NOTCHME/Sources/NotchMe/NotchMeShape.swift" : {
+    "index-unit-output-path" : "/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/NotchMeShape.o",
+    "llvm-bc" : "/Users/macbookair/Documents/KULIAH/NOTCHME/build/DerivedData-arm64/Build/Intermediates.noindex/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/NotchMeShape.bc",
+    "object" : "/Users/macbookair/Documents/KULIAH/NOTCHME/build/DerivedData-arm64/Build/Intermediates.noindex/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/NotchMeShape.o"
+  },
+  "/Users/macbookair/Documents/KULIAH/NOTCHME/Sources/NotchMe/SyncedLyricsView.swift" : {
+    "index-unit-output-path" : "/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/SyncedLyricsView.o",
+    "llvm-bc" : "/Users/macbookair/Documents/KULIAH/NOTCHME/build/DerivedData-arm64/Build/Intermediates.noindex/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/SyncedLyricsView.bc",
+    "object" : "/Users/macbookair/Documents/KULIAH/NOTCHME/build/DerivedData-arm64/Build/Intermediates.noindex/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/SyncedLyricsView.o"
+  },
+  "/Users/macbookair/Documents/KULIAH/NOTCHME/Sources/NotchMe/main.swift" : {
+    "index-unit-output-path" : "/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/main.o",
+    "llvm-bc" : "/Users/macbookair/Documents/KULIAH/NOTCHME/build/DerivedData-arm64/Build/Intermediates.noindex/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/main.bc",
+    "object" : "/Users/macbookair/Documents/KULIAH/NOTCHME/build/DerivedData-arm64/Build/Intermediates.noindex/NotchMe.build/Release/NotchMe-p.build/Objects-normal/arm64/main.o"
+  }
+}
