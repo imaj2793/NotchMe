@@ -55,8 +55,30 @@ final class MediaObserver {
     }
 
     func artwork(for player: String) async -> Data? {
-        guard player == "Music" else { return nil }
-        return await Self.runData(#"tell application "Music" to get raw data of artwork 1 of current track"#)
+        switch player {
+        case "Music":
+            return await Self.runData(#"tell application "Music" to get raw data of artwork 1 of current track"#)
+        case "Spotify":
+            let result = await Self.run(#"tell application "Spotify" to get artwork url of current track"#)
+            guard let rawURL = result.value,
+                  let url = URL(string: rawURL),
+                  url.scheme == "https",
+                  let host = url.host,
+                  host == "i.scdn.co" || host.hasSuffix(".scdn.co") else { return nil }
+            do {
+                var request = URLRequest(url: url, cachePolicy: .returnCacheDataElseLoad, timeoutInterval: 8)
+                request.setValue("NotchMe/0.2", forHTTPHeaderField: "User-Agent")
+                let (data, response) = try await URLSession.shared.data(for: request)
+                guard let response = response as? HTTPURLResponse,
+                      (200..<300).contains(response.statusCode),
+                      response.mimeType?.hasPrefix("image/") == true else { return nil }
+                return data
+            } catch {
+                return nil
+            }
+        default:
+            return nil
+        }
     }
 
     func send(_ command: String, to player: String) async {

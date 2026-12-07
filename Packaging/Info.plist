@@ -24,6 +24,8 @@
     <true/>
     <key>NSAppleEventsUsageDescription</key>
     <string>NotchMe reads the selected music player's current track while running to show live notch activity, and sends playback controls when you use them.</string>
+    <key>NSAudioCaptureUsageDescription</key>
+    <string>NotchMe reads the selected music player's audio level to animate the music visualizer in the notch. Audio is analyzed locally and is not saved or transmitted.</string>
     <key>NSCameraUsageDescription</key>
     <string>NotchMe uses the camera only while Quick Mirror is open.</string>
     <key>NSCalendarsUsageDescription</key>

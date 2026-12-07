@@ -6,7 +6,7 @@
 	<integer>13</integer>
 	<key>logs</key>
 	<dict>
-		<key>0B43B809-7706-4672-A447-C9757F671996</key>
+		<key>98E9433A-A284-4305-A260-ACA62E2F2D25</key>
 		<dict>
 			<key>className</key>
 			<string>IDECommandLineBuildLog</string>
@@ -15,7 +15,7 @@
 			<key>domainType</key>
 			<string>Xcode.IDEActivityLogDomainType.BuildLog</string>
 			<key>fileName</key>
-			<string>0B43B809-7706-4672-A447-C9757F671996.xcactivitylog</string>
+			<string>98E9433A-A284-4305-A260-ACA62E2F2D25.xcactivitylog</string>
 			<key>hasPrimaryLog</key>
 			<true/>
 			<key>primaryObservable</key>
@@ -40,15 +40,15 @@
 			<key>signature</key>
 			<string>Building workspace NotchMe with scheme NotchMe and configuration Release</string>
 			<key>timeStartedRecording</key>
-			<real>818285826.85446501</real>
+			<real>818311899.74550295</real>
 			<key>timeStoppedRecording</key>
-			<real>818285839.02385795</real>
+			<real>818311915.30917394</real>
 			<key>title</key>
 			<string>Building workspace NotchMe with scheme NotchMe and configuration Release</string>
 			<key>uniqueIdentifier</key>
-			<string>0B43B809-7706-4672-A447-C9757F671996</string>
+			<string>98E9433A-A284-4305-A260-ACA62E2F2D25</string>
 		</dict>
-		<key>AD54228C-6218-43D7-936A-56B6E97D9E78</key>
+		<key>ED26437A-7A37-4315-A250-1AAE455D3B82</key>
 		<dict>
 			<key>className</key>
 			<string>IDECommandLineBuildLog</string>
@@ -57,7 +57,7 @@
 			<key>domainType</key>
 			<string>Xcode.IDEActivityLogDomainType.BuildLog</string>
 			<key>fileName</key>
-			<string>AD54228C-6218-43D7-936A-56B6E97D9E78.xcactivitylog</string>
+			<string>ED26437A-7A37-4315-A250-1AAE455D3B82.xcactivitylog</string>
 			<key>hasPrimaryLog</key>
 			<true/>
 			<key>primaryObservable</key>
@@ -82,55 +82,13 @@
 			<key>signature</key>
 			<string>Building workspace NotchMe with scheme NotchMe and configuration Release</string>
 			<key>timeStartedRecording</key>
-			<real>818286368.52458</real>
+			<real>818322362.69188201</real>
 			<key>timeStoppedRecording</key>
-			<real>818286379.50827503</real>
+			<real>818322375.36309004</real>
 			<key>title</key>
 			<string>Building workspace NotchMe with scheme NotchMe and configuration Release</string>
 			<key>uniqueIdentifier</key>
-			<string>AD54228C-6218-43D7-936A-56B6E97D9E78</string>
-		</dict>
-		<key>CB47C9E2-B5E1-407B-9E72-479764918F7F</key>
-		<dict>
-			<key>className</key>
-			<string>IDECommandLineBuildLog</string>
-			<key>documentTypeString</key>
-			<string>&lt;nil&gt;</string>
-			<key>domainType</key>
-			<string>Xcode.IDEActivityLogDomainType.BuildLog</string>
-			<key>fileName</key>
-			<string>CB47C9E2-B5E1-407B-9E72-479764918F7F.xcactivitylog</string>
-			<key>hasPrimaryLog</key>
-			<true/>
-			<key>primaryObservable</key>
-			<dict>
-				<key>highLevelStatus</key>
-				<string>S</string>
-				<key>totalNumberOfAnalyzerIssues</key>
-				<integer>0</integer>
-				<key>totalNumberOfErrors</key>
-				<integer>0</integer>
-				<key>totalNumberOfTestFailures</key>
-				<integer>0</integer>
-				<key>totalNumberOfWarnings</key>
-				<integer>0</integer>
-			</dict>
-			<key>schemeIdentifier-containerName</key>
-			<string>NOTCHME</string>
-			<key>schemeIdentifier-schemeName</key>
-			<string>NotchMe</string>
-			<key>schemeIdentifier-sharedScheme</key>
-			<integer>1</integer>
-			<key>signature</key>
-			<string>Building workspace NotchMe with scheme NotchMe and configuration Release</string>
-			<key>timeStartedRecording</key>
-			<real>818285928.28693295</real>
-			<key>timeStoppedRecording</key>
-			<real>818285944.98113799</real>
-			<key>title</key>
-			<string>Building workspace NotchMe with scheme NotchMe and configuration Release</string>
-			<key>uniqueIdentifier</key>
-			<string>CB47C9E2-B5E1-407B-9E72-479764918F7F</string>
+			<string>ED26437A-7A37-4315-A250-1AAE455D3B82</string>
 		</dict>
 	</dict>
 </dict>

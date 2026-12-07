@@ -5,11 +5,11 @@
       "name" : "NotchMe",
       "path" : "/Users/macbookair/Documents/KULIAH/NOTCHME",
       "projects" : [
-        "68d8535e1c2660ab9e3a1fc0578d155cf07b57dcc6fc8b2a59f6fca9f54b3692",
+        "ea804eda35113de5ecba0922189adc28faa3bb0856ac4ba3c59c6f9993af974e",
         "f6376bf20e9cc69bbe941c9530c5540e467d7aa55d2bad5248f6249d775da7f2"
       ]
     },
-    "signature" : "65d1a0bf8c24cda6acb197ea8a86aa3eda1bbbac0414f9e7ae2859c45c227157",
+    "signature" : "37bcf4d959475c28fd457274ea7193df14cc83ece24cc33259527b25b43d4cc0",
     "type" : "workspace"
   },
   {
@@ -201,6 +201,14 @@
               {
                 "fileType" : "sourcecode.swift",
                 "guid" : "PACKAGE:notchme::MAINGROUP::REF_2::REF_0",
+                "name" : "AudioTapMonitor.swift",
+                "path" : "AudioTapMonitor.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:notchme::MAINGROUP::REF_2::REF_1",
                 "name" : "GlobalHotKey.swift",
                 "path" : "GlobalHotKey.swift",
                 "sourceTree" : "<group>",
@@ -208,7 +216,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:notchme::MAINGROUP::REF_2::REF_1",
+                "guid" : "PACKAGE:notchme::MAINGROUP::REF_2::REF_2",
                 "name" : "LRCParser.swift",
                 "path" : "LRCParser.swift",
                 "sourceTree" : "<group>",
@@ -216,7 +224,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:notchme::MAINGROUP::REF_2::REF_2",
+                "guid" : "PACKAGE:notchme::MAINGROUP::REF_2::REF_3",
                 "name" : "LyricsModels.swift",
                 "path" : "LyricsModels.swift",
                 "sourceTree" : "<group>",
@@ -224,7 +232,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:notchme::MAINGROUP::REF_2::REF_3",
+                "guid" : "PACKAGE:notchme::MAINGROUP::REF_2::REF_4",
                 "name" : "LyricsService.swift",
                 "path" : "LyricsService.swift",
                 "sourceTree" : "<group>",
@@ -232,7 +240,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:notchme::MAINGROUP::REF_2::REF_4",
+                "guid" : "PACKAGE:notchme::MAINGROUP::REF_2::REF_5",
                 "name" : "LyricsSyncEngine.swift",
                 "path" : "LyricsSyncEngine.swift",
                 "sourceTree" : "<group>",
@@ -240,7 +248,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:notchme::MAINGROUP::REF_2::REF_5",
+                "guid" : "PACKAGE:notchme::MAINGROUP::REF_2::REF_6",
                 "name" : "MediaObserver.swift",
                 "path" : "MediaObserver.swift",
                 "sourceTree" : "<group>",
@@ -248,7 +256,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:notchme::MAINGROUP::REF_2::REF_6",
+                "guid" : "PACKAGE:notchme::MAINGROUP::REF_2::REF_7",
                 "name" : "NotchMeGeometry.swift",
                 "path" : "NotchMeGeometry.swift",
                 "sourceTree" : "<group>",
@@ -256,7 +264,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:notchme::MAINGROUP::REF_2::REF_7",
+                "guid" : "PACKAGE:notchme::MAINGROUP::REF_2::REF_8",
                 "name" : "NotchMePanel.swift",
                 "path" : "NotchMePanel.swift",
                 "sourceTree" : "<group>",
@@ -264,7 +272,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:notchme::MAINGROUP::REF_2::REF_8",
+                "guid" : "PACKAGE:notchme::MAINGROUP::REF_2::REF_9",
                 "name" : "NotchMeShape.swift",
                 "path" : "NotchMeShape.swift",
                 "sourceTree" : "<group>",
@@ -272,7 +280,15 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:notchme::MAINGROUP::REF_2::REF_9",
+                "guid" : "PACKAGE:notchme::MAINGROUP::REF_2::REF_10",
+                "name" : "NotificationMirror.swift",
+                "path" : "NotificationMirror.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:notchme::MAINGROUP::REF_2::REF_11",
                 "name" : "SyncedLyricsView.swift",
                 "path" : "SyncedLyricsView.swift",
                 "sourceTree" : "<group>",
@@ -280,7 +296,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:notchme::MAINGROUP::REF_2::REF_10",
+                "guid" : "PACKAGE:notchme::MAINGROUP::REF_2::REF_12",
                 "name" : "main.swift",
                 "path" : "main.swift",
                 "sourceTree" : "<group>",
@@ -298,6 +314,14 @@
               {
                 "fileType" : "sourcecode.swift",
                 "guid" : "PACKAGE:notchme::MAINGROUP::REF_3::REF_0",
+                "name" : "AudioTapMonitor.swift",
+                "path" : "AudioTapMonitor.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:notchme::MAINGROUP::REF_3::REF_1",
                 "name" : "GlobalHotKey.swift",
                 "path" : "GlobalHotKey.swift",
                 "sourceTree" : "<group>",
@@ -305,7 +329,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:notchme::MAINGROUP::REF_3::REF_1",
+                "guid" : "PACKAGE:notchme::MAINGROUP::REF_3::REF_2",
                 "name" : "LRCParser.swift",
                 "path" : "LRCParser.swift",
                 "sourceTree" : "<group>",
@@ -313,7 +337,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:notchme::MAINGROUP::REF_3::REF_2",
+                "guid" : "PACKAGE:notchme::MAINGROUP::REF_3::REF_3",
                 "name" : "LyricsModels.swift",
                 "path" : "LyricsModels.swift",
                 "sourceTree" : "<group>",
@@ -321,7 +345,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:notchme::MAINGROUP::REF_3::REF_3",
+                "guid" : "PACKAGE:notchme::MAINGROUP::REF_3::REF_4",
                 "name" : "LyricsService.swift",
                 "path" : "LyricsService.swift",
                 "sourceTree" : "<group>",
@@ -329,7 +353,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:notchme::MAINGROUP::REF_3::REF_4",
+                "guid" : "PACKAGE:notchme::MAINGROUP::REF_3::REF_5",
                 "name" : "LyricsSyncEngine.swift",
                 "path" : "LyricsSyncEngine.swift",
                 "sourceTree" : "<group>",
@@ -337,7 +361,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:notchme::MAINGROUP::REF_3::REF_5",
+                "guid" : "PACKAGE:notchme::MAINGROUP::REF_3::REF_6",
                 "name" : "MediaObserver.swift",
                 "path" : "MediaObserver.swift",
                 "sourceTree" : "<group>",
@@ -345,7 +369,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:notchme::MAINGROUP::REF_3::REF_6",
+                "guid" : "PACKAGE:notchme::MAINGROUP::REF_3::REF_7",
                 "name" : "NotchMeGeometry.swift",
                 "path" : "NotchMeGeometry.swift",
                 "sourceTree" : "<group>",
@@ -353,7 +377,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:notchme::MAINGROUP::REF_3::REF_7",
+                "guid" : "PACKAGE:notchme::MAINGROUP::REF_3::REF_8",
                 "name" : "NotchMePanel.swift",
                 "path" : "NotchMePanel.swift",
                 "sourceTree" : "<group>",
@@ -361,7 +385,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:notchme::MAINGROUP::REF_3::REF_8",
+                "guid" : "PACKAGE:notchme::MAINGROUP::REF_3::REF_9",
                 "name" : "NotchMeShape.swift",
                 "path" : "NotchMeShape.swift",
                 "sourceTree" : "<group>",
@@ -369,7 +393,15 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:notchme::MAINGROUP::REF_3::REF_9",
+                "guid" : "PACKAGE:notchme::MAINGROUP::REF_3::REF_10",
+                "name" : "NotificationMirror.swift",
+                "path" : "NotificationMirror.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:notchme::MAINGROUP::REF_3::REF_11",
                 "name" : "SyncedLyricsView.swift",
                 "path" : "SyncedLyricsView.swift",
                 "sourceTree" : "<group>",
@@ -377,7 +409,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:notchme::MAINGROUP::REF_3::REF_10",
+                "guid" : "PACKAGE:notchme::MAINGROUP::REF_3::REF_12",
                 "name" : "main.swift",
                 "path" : "main.swift",
                 "sourceTree" : "<group>",
@@ -403,12 +435,12 @@
       "projectIsPackage" : "true",
       "projectName" : "NotchMe",
       "targets" : [
-        "fcd67d5d1db7ca56e723d31da66abe4ab95e13d4e981364895573fb152a30d6c",
-        "d816ede000b4e0b3d71496156e9f94c38a8978051514d6335a1c23a23f5d7cc1",
+        "caeb57fce1fe574a7a6abea4d3637d1f061e436565c769d7caa92590242e1998",
+        "89184b916d4eb1cf2c97d2ab7e010a1f3ce694fe1fcbeae530b97b6e4c14629c",
         "b9aea1170ef5db6b8bf92fba0cf0def91832cccdb20b9dd5cbdbfb0801157104"
       ]
     },
-    "signature" : "68d8535e1c2660ab9e3a1fc0578d155cf07b57dcc6fc8b2a59f6fca9f54b3692",
+    "signature" : "ea804eda35113de5ecba0922189adc28faa3bb0856ac4ba3c59c6f9993af974e",
     "type" : "project"
   },
   {
@@ -611,6 +643,24 @@
 
               ],
               "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:notchme::MAINGROUP::REF_2::REF_11",
+              "guid" : "PACKAGE-PRODUCT:notchme_NotchMe.NotchMe::BUILDPHASE_0::11",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:notchme::MAINGROUP::REF_2::REF_12",
+              "guid" : "PACKAGE-PRODUCT:notchme_NotchMe.NotchMe::BUILDPHASE_0::12",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
             }
           ],
           "guid" : "PACKAGE-PRODUCT:notchme_NotchMe.NotchMe::BUILDPHASE_0",
@@ -636,7 +686,7 @@
       "productTypeIdentifier" : "com.apple.product-type.tool",
       "type" : "standard"
     },
-    "signature" : "fcd67d5d1db7ca56e723d31da66abe4ab95e13d4e981364895573fb152a30d6c",
+    "signature" : "caeb57fce1fe574a7a6abea4d3637d1f061e436565c769d7caa92590242e1998",
     "type" : "target"
   },
   {
@@ -870,6 +920,24 @@
 
               ],
               "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:notchme::MAINGROUP::REF_3::REF_11",
+              "guid" : "PACKAGE-TARGET:NotchMe-36D15F7E89F0A335-testable::BUILDPHASE_0::11",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:notchme::MAINGROUP::REF_3::REF_12",
+              "guid" : "PACKAGE-TARGET:NotchMe-36D15F7E89F0A335-testable::BUILDPHASE_0::12",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
             }
           ],
           "guid" : "PACKAGE-TARGET:NotchMe-36D15F7E89F0A335-testable::BUILDPHASE_0",
@@ -895,7 +963,7 @@
       "productTypeIdentifier" : "org.swift.product-type.common.object",
       "type" : "standard"
     },
-    "signature" : "d816ede000b4e0b3d71496156e9f94c38a8978051514d6335a1c23a23f5d7cc1",
+    "signature" : "89184b916d4eb1cf2c97d2ab7e010a1f3ce694fe1fcbeae530b97b6e4c14629c",
     "type" : "target"
   },
   {

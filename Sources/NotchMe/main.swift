@@ -1,4 +1,5 @@
 import AppKit
+import ApplicationServices
 import Carbon.HIToolbox
 import SwiftUI
 import QuickLookUI
@@ -25,6 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     @Published private(set) var isMediaActivityActive = false
     @Published private(set) var pillSize = NSSize(width: 190, height: 38)
     @Published private(set) var hasNotch = false
+    @Published private(set) var activeNotification: MirroredNotification?
     @Published private(set) var notchTopInset: CGFloat = 0
     @Published private(set) var isCompactBezel = true
     @Published private(set) var panelContentSize = NSSize(width: 190, height: 38)
@@ -38,6 +40,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     private var screenObserver: NSObjectProtocol?
     private var preferencesObserver: NSObjectProtocol?
     private var selectedScreen: NSScreen?
+    private let notificationMirror = NotificationMirror()
+    private var notificationDismissWorkItem: DispatchWorkItem?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -55,7 +59,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
             "notchme.module.calendar": true,
             "notchme.module.notes": true,
             "notchme.module.tasks": true,
-            "notchme.module.stopwatch": true
+            "notchme.module.stopwatch": true,
+            "notchme.notifications.enabled": true
         ])
 
         let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -103,8 +108,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
             object: UserDefaults.standard,
             queue: .main
         ) { [weak self] _ in
-            Task { @MainActor in self?.positionPanel() }
+            Task { @MainActor in
+                self?.positionPanel()
+                self?.updateNotificationMonitoring()
+            }
         }
+
+        notificationMirror.onNotification = { [weak self] notification in
+            self?.presentNotification(notification)
+        }
+        updateNotificationMonitoring()
 
         clickOutsideMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
             Task { @MainActor [weak self] in
@@ -167,6 +180,43 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         if !isExpanded { positionPanel() }
     }
 
+    private func updateNotificationMonitoring() {
+        if UserDefaults.standard.bool(forKey: "notchme.notifications.enabled") {
+            notificationMirror.start()
+        } else {
+            notificationMirror.stop()
+            notificationDismissWorkItem?.cancel()
+            activeNotification = nil
+            if !isExpanded { positionPanel() }
+        }
+    }
+
+    func requestNotificationAccess() {
+        notificationMirror.requestAccessibilityAccess()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+            self?.updateNotificationMonitoring()
+        }
+    }
+
+    private func presentNotification(_ notification: MirroredNotification) {
+        guard UserDefaults.standard.bool(forKey: "notchme.notifications.enabled") else { return }
+        notificationDismissWorkItem?.cancel()
+        withAnimation(.spring(response: 0.34, dampingFraction: 0.78)) {
+            activeNotification = notification
+        }
+        if !isExpanded { positionPanel() }
+
+        let work = DispatchWorkItem { [weak self] in
+            guard let self, self.activeNotification?.id == notification.id else { return }
+            withAnimation(.spring(response: 0.32, dampingFraction: 0.84)) {
+                self.activeNotification = nil
+            }
+            if !self.isExpanded { self.positionPanel() }
+        }
+        notificationDismissWorkItem = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5.5, execute: work)
+    }
+
     func pointerEntered() {
         collapseWorkItem?.cancel()
         guard !isExpanded else { return }
@@ -221,9 +271,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         let standardCollapsed = appearance == "bezel"
             ? (detected.map { NSSize(width: $0.width, height: max(32, screen.safeAreaInsets.top)) } ?? NSSize(width: 190, height: 38))
             : NSSize(width: 190, height: 36)
-        let collapsed = appearance == "bezel" && detected != nil && isMediaActivityActive
-            ? NSSize(width: (detected?.width ?? 180) + 320, height: notchTopInset + 64)
-            : standardCollapsed
+        let collapsed: NSSize
+        if activeNotification != nil {
+            collapsed = NSSize(width: 410, height: notchTopInset + 94)
+        } else if appearance == "bezel" && detected != nil && isMediaActivityActive {
+            collapsed = NSSize(width: (detected?.width ?? 190) + 140, height: notchTopInset + 48)
+        } else {
+            collapsed = standardCollapsed
+        }
         pillSize = collapsed
         let contentSize: NSSize
         if isExpanded, appearance == "bezel" {
@@ -286,6 +341,7 @@ private enum NookSection: String, CaseIterable, Identifiable {
 struct NotchView: View {
     @ObservedObject var controller: AppDelegate
     @StateObject private var media = MediaManager()
+    @StateObject private var audioVisualizer = AudioTapMonitor()
     @StateObject private var tray = TrayManager()
     @StateObject private var camera = CameraManager()
     @StateObject private var calendar = CalendarManager()
@@ -377,6 +433,11 @@ struct NotchView: View {
             while !Task.isCancelled {
                 await media.refresh(player: selectedPlayer)
                 controller.setMediaActivityActive(media.snapshot?.isPlaying == true)
+                if media.snapshot?.isPlaying == true {
+                    audioVisualizer.start(bundleID: selectedPlayer == "Spotify" ? "com.spotify.client" : "com.apple.Music")
+                } else {
+                    audioVisualizer.stop()
+                }
                 try? await Task.sleep(for: .milliseconds(1_000))
             }
         }
@@ -394,6 +455,7 @@ struct NotchView: View {
                 section = .home
                 controller.setCompactBezel(true)
             } else {
+                audioVisualizer.stop()
                 controller.setCompactBezel(false)
                 if section == .mirror, controller.isExpanded {
                     Task { await camera.start() }
@@ -414,14 +476,30 @@ struct NotchView: View {
             controller.setExpanded(true)
             return true
         }
+        .onDisappear { audioVisualizer.stop() }
     }
 
     private var notchPill: some View {
         Group {
-            if appearanceStyle == "bezel", controller.hasNotch,
+            if let notification = controller.activeNotification {
+                notificationPill(notification)
+                    .padding(.top, appearanceStyle == "bezel" && controller.hasNotch ? controller.notchTopInset + 4 : 10)
+                    .frame(width: controller.pillSize.width, height: controller.pillSize.height, alignment: .top)
+                    .background {
+                        if appearanceStyle == "bezel", controller.hasNotch {
+                            NotchMeShape(topCornerRadius: 0, bottomCornerRadius: 25).fill(.black)
+                        } else {
+                            RoundedRectangle(cornerRadius: 28, style: .continuous)
+                                .fill(glassAppearance ? AnyShapeStyle(.ultraThinMaterial) : AnyShapeStyle(Color.black.opacity(0.96)))
+                                .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).stroke(.white.opacity(0.1), lineWidth: 1))
+                        }
+                    }
+                    .contentShape(Rectangle())
+                    .onTapGesture { controller.setExpanded(true) }
+            } else if appearanceStyle == "bezel", controller.hasNotch,
                controller.isMediaActivityActive, let snapshot = media.snapshot {
                 bezelActiveMediaPill(snapshot)
-                    .padding(.top, controller.notchTopInset + 6)
+                    .padding(.top, controller.notchTopInset + 4)
                     .frame(width: controller.pillSize.width, height: controller.pillSize.height, alignment: .top)
                     .background {
                         NotchMeShape(topCornerRadius: 0, bottomCornerRadius: 22)
@@ -437,10 +515,7 @@ struct NotchView: View {
                         Image(systemName: "music.note")
                             .font(.system(size: 10, weight: .semibold))
                             .foregroundStyle(.white.opacity(0.78))
-                        Text(snapshot.title)
-                            .font(.system(size: 10, weight: .semibold))
-                            .foregroundStyle(.white.opacity(0.9))
-                            .lineLimit(1)
+                        MarqueeText(text: snapshot.title, font: .system(size: 10, weight: .semibold), color: .white.opacity(0.9))
                             .frame(maxWidth: 120, alignment: .leading)
                         Spacer(minLength: 0)
                         MiniVisualizer(isPlaying: snapshot.isPlaying)
@@ -476,54 +551,81 @@ struct NotchView: View {
         }
     }
 
+    private func notificationPill(_ notification: MirroredNotification) -> some View {
+        HStack(spacing: 12) {
+            RoundedRectangle(cornerRadius: 13, style: .continuous)
+                .fill(.white.opacity(0.1))
+                .frame(width: 42, height: 42)
+                .overlay {
+                    if let appIcon = notification.appIcon {
+                        Image(nsImage: appIcon)
+                            .resizable()
+                            .scaledToFit()
+                            .padding(7)
+                    } else {
+                        Image(systemName: "bell.badge.fill")
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundStyle(.cyan)
+                    }
+                }
+
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 6) {
+                    Text(notification.appName.uppercased())
+                        .font(.system(size: 9, weight: .bold))
+                        .tracking(0.6)
+                        .foregroundStyle(.white.opacity(0.53))
+                        .lineLimit(1)
+                    Spacer(minLength: 0)
+                    Text("SEKARANG")
+                        .font(.system(size: 8, weight: .semibold))
+                        .tracking(0.4)
+                        .foregroundStyle(.white.opacity(0.35))
+                }
+                Text(notification.title)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                Text(notification.message)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.68))
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+            }
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
     private func bezelActiveMediaPill(_ snapshot: MediaSnapshot) -> some View {
-        let sideWidth: CGFloat = 160
-        let centerGap = max(140, controller.pillSize.width - sideWidth * 2)
-        return HStack(spacing: 0) {
-            HStack(spacing: 8) {
+        HStack(spacing: 0) {
+            Group {
                 if let data = media.artwork, let image = NSImage(data: data) {
                     Image(nsImage: image)
                         .resizable()
                         .scaledToFill()
-                        .frame(width: 30, height: 30)
-                        .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                        .frame(width: 38, height: 38)
+                        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
                 } else {
                     Image(systemName: "music.note")
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(.pink)
-                        .frame(width: 30, height: 30)
-                        .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 7))
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(showLyrics ? media.currentLyric ?? snapshot.title : snapshot.title)
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                    Text(showLyrics ? "Lirik · \(snapshot.artist)" : snapshot.artist)
-                        .font(.system(size: 9, weight: .medium))
-                        .foregroundStyle(.white.opacity(0.52))
-                        .lineLimit(1)
+                        .frame(width: 38, height: 38)
+                        .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 9))
                 }
             }
-            .frame(width: sideWidth, alignment: .leading)
-
-            Color.clear
-                .frame(width: centerGap, height: 1)
-                .accessibilityHidden(true)
-
-            VStack(alignment: .trailing, spacing: 5) {
-                MiniVisualizer(isPlaying: snapshot.isPlaying)
-                TimelineView(.animation(minimumInterval: 0.1, paused: !snapshot.isPlaying)) { context in
-                    let position = snapshot.position(at: context.date)
-                    ProgressView(value: min(position, max(snapshot.duration, 1)), total: max(snapshot.duration, 1))
-                        .tint(.cyan)
-                        .scaleEffect(y: 0.65)
-                        .frame(width: 72)
-                }
-            }
-            .frame(width: sideWidth, alignment: .trailing)
+            Spacer(minLength: 36)
+            MusicWaveVisualizer(
+                levels: audioVisualizer.levels,
+                isPlaying: snapshot.isPlaying,
+                isCapturing: audioVisualizer.isCapturing
+            )
         }
+        .padding(.horizontal, 22)
         .frame(width: controller.pillSize.width, height: 40, alignment: .center)
+        .accessibilityLabel("Sedang memutar \(snapshot.title) oleh \(snapshot.artist)")
     }
 
     private var expandedNook: some View {
@@ -723,11 +825,11 @@ struct NotchView: View {
                         .background(.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 10))
                 }
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(showLyrics ? "Lirik" : media.snapshot?.title ?? "Now Playing")
+                    Text(media.snapshot?.title ?? "Now Playing")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(.white)
                         .lineLimit(1)
-                    Text(showLyrics ? media.currentLyric ?? media.lyricsMessage ?? "Lirik belum tersedia" : media.snapshot?.artist ?? "Buka Spotify atau Apple Music")
+                    Text(media.snapshot?.artist ?? "Buka Spotify atau Apple Music")
                         .font(.system(size: 10))
                         .foregroundStyle(.white.opacity(0.55))
                         .lineLimit(2)
@@ -745,7 +847,9 @@ struct NotchView: View {
                     }
                 }
                 Spacer(minLength: 8)
-                if !showLyrics, let snapshot = media.snapshot {
+                if showLyrics {
+                    bezelLyricsDetail
+                } else if let snapshot = media.snapshot {
                     VStack(spacing: 2) {
                         Slider(value: Binding(
                             get: { scrubPosition ?? min(snapshot.position, max(snapshot.duration, 1)) },
@@ -827,6 +931,44 @@ struct NotchView: View {
         .frame(height: 78)
     }
 
+    private var bezelLyricsDetail: some View {
+        Group {
+            if media.lyrics.isEmpty {
+                VStack(spacing: 5) {
+                    Text(media.lyricsMessage ?? (media.isLoadingLyrics ? "Mencari lirik…" : "Lirik belum tersedia"))
+                        .font(.system(size: 10, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.58))
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                    if !media.isLoadingLyrics, media.snapshot != nil {
+                        Button("Coba lagi") { media.retryLyrics() }
+                            .font(.system(size: 9, weight: .semibold))
+                            .foregroundStyle(.cyan)
+                            .buttonStyle(.plain)
+                    }
+                }
+                .frame(maxWidth: .infinity, minHeight: 68)
+            } else if let snapshot = media.snapshot {
+                SyncedLyricsView(
+                    lines: media.lyrics,
+                    position: snapshot.position,
+                    observedAt: snapshot.observedAt,
+                    isPlaying: snapshot.isPlaying,
+                    isSynced: media.lyricsAreSynced,
+                    timeOffset: media.lyricsTimeOffset,
+                    compact: true
+                )
+                .frame(maxWidth: .infinity, minHeight: 68, maxHeight: 68)
+            }
+        }
+        .padding(.leading, 12)
+        .overlay(alignment: .leading) {
+            Rectangle()
+                .fill(.white.opacity(0.09))
+                .frame(width: 1, height: 58)
+        }
+    }
+
     private var bezelMediaWidget: some View {
         HStack(spacing: 8) {
             Button { section = .media } label: {
@@ -865,11 +1007,17 @@ struct NotchView: View {
                             .font(.system(size: 10, weight: .medium))
                             .foregroundStyle(.white.opacity(0.48))
                         if showLyrics {
-                            Text(media.currentLyric ?? media.lyricsMessage ?? "Lirik belum tersedia")
+                            Text(media.currentLyric ?? media.snapshot?.title ?? "Lirik")
                                 .font(.system(size: 10, weight: .semibold))
                                 .foregroundStyle(.white.opacity(0.92))
-                                .lineLimit(2)
+                                .lineLimit(1)
                                 .multilineTextAlignment(.leading)
+                            if media.currentLyric == nil {
+                                Text(media.isLoadingLyrics ? "Mencari lirik…" : (media.lyricsMessage ?? media.snapshot?.artist ?? "Lirik belum tersedia"))
+                                    .font(.system(size: 9, weight: .medium))
+                                    .foregroundStyle(.white.opacity(0.55))
+                                    .lineLimit(1)
+                            }
                         } else {
                             Text(media.snapshot?.title ?? "Now Playing")
                                 .font(.system(size: 11, weight: .semibold))
@@ -1329,6 +1477,12 @@ struct NotchView: View {
                         .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(.white.opacity(0.56))
                         .multilineTextAlignment(.center)
+                    if !media.isLoadingLyrics, media.snapshot != nil {
+                        Button("Coba lagi") { media.retryLyrics() }
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundStyle(.cyan)
+                            .buttonStyle(.plain)
+                    }
                 }
                 .frame(maxWidth: .infinity, minHeight: 132)
             } else {
@@ -1740,6 +1894,80 @@ private struct MiniVisualizer: View {
     }
 }
 
+private struct MusicWaveVisualizer: View {
+    let levels: [Double]
+    let isPlaying: Bool
+    let isCapturing: Bool
+    private let barCount = 9
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 1.5) {
+            ForEach(0..<barCount, id: \.self) { index in
+                let levelIndex = levels.isEmpty
+                    ? 0
+                    : Int((Double(index) / Double(barCount - 1) * Double(levels.count - 1)).rounded())
+                let level = isCapturing && isPlaying && levels.indices.contains(levelIndex) ? levels[levelIndex] : 0
+                let barHeight = 2 + level * 10
+                Capsule()
+                    .fill(LinearGradient(
+                        colors: [.white.opacity(0.72), .cyan.opacity(0.95)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    ))
+                    .frame(width: 1.8, height: CGFloat(barHeight))
+                    .animation(.easeOut(duration: 0.06), value: barHeight)
+            }
+        }
+        .frame(width: 29, height: 14)
+        .help(isCapturing
+            ? "Visualizer mengikuti level audio pemutar"
+            : "Izinkan perekaman audio NotchMe di Pengaturan Sistem agar gelombang mengikuti lagu")
+        .accessibilityLabel(isCapturing ? "Visualizer audio aktif" : "Visualizer audio tidak tersedia")
+    }
+}
+
+private struct MarqueeText: View {
+    let text: String
+    let font: Font
+    let color: Color
+    @State private var contentWidth: CGFloat = 0
+
+    var body: some View {
+        GeometryReader { geometry in
+            let overflow = max(0, contentWidth - geometry.size.width)
+            Text(text)
+                .font(font)
+                .foregroundStyle(color)
+                .fixedSize(horizontal: true, vertical: false)
+                .background {
+                    GeometryReader { measured in
+                        Color.clear.preference(key: MarqueeWidthKey.self, value: measured.size.width)
+                    }
+                }
+                .offset(x: overflow > 1 ? -overflow : 0)
+                .animation(
+                    overflow > 1
+                        ? .linear(duration: max(3, Double(overflow / 24)))
+                            .delay(0.65)
+                            .repeatForever(autoreverses: true)
+                        : .default,
+                    value: overflow > 1
+                )
+        }
+        .clipped()
+        .onPreferenceChange(MarqueeWidthKey.self) { contentWidth = $0 }
+        .frame(height: 13)
+        .accessibilityLabel(text)
+    }
+}
+
+private struct MarqueeWidthKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = max(value, nextValue())
+    }
+}
+
 @MainActor
 private final class MediaManager: ObservableObject {
     @Published private(set) var snapshot: MediaSnapshot?
@@ -1787,16 +2015,11 @@ private final class MediaManager: ObservableObject {
         }
 
         let trackKey = "\(player)|\(currentSnapshot.title)|\(currentSnapshot.artist)|\(currentSnapshot.album)"
-        if player == "Music", trackKey != artworkTrackKey {
-            artwork = await observer.artwork(for: player)
-            artworkTrackKey = trackKey
-        } else if player != "Music" {
-            artwork = nil
-            artworkTrackKey = trackKey
-        }
+        let playbackJustStarted = currentSnapshot.isPlaying && snapshot?.isPlaying != true
+        let lyricTrackChanged = "\(currentSnapshot.title)|\(currentSnapshot.artist)|\(currentSnapshot.album)" != lyricTrackKey
         snapshot = currentSnapshot
         let lyricKey = "\(currentSnapshot.title)|\(currentSnapshot.artist)|\(currentSnapshot.album)"
-        if lyricKey != lyricTrackKey {
+        if lyricTrackChanged {
             lyricTrackKey = lyricKey
             lyricTrackID = lyricKey
             lyricsTask?.cancel()
@@ -1806,6 +2029,14 @@ private final class MediaManager: ObservableObject {
             lyricsLookupKey = ""
             isLoadingLyrics = false
             lyricsMessage = nil
+        }
+        if currentSnapshot.isPlaying && (lyricTrackChanged || playbackJustStarted) {
+            requestLyrics()
+        }
+        if trackKey != artworkTrackKey {
+            artworkTrackKey = trackKey
+            artwork = nil
+            artwork = await observer.artwork(for: player)
         }
         message = nil
         needsAutomationPermission = false
@@ -1829,7 +2060,7 @@ private final class MediaManager: ObservableObject {
             return
         }
         let key = "\(snapshot.title)|\(snapshot.artist)|\(snapshot.album)"
-        guard lyricsLookupKey != key else { return }
+        guard lyricsLookupKey != key || (!isLoadingLyrics && lyrics.isEmpty) else { return }
         lyricsLookupKey = key
         lyricsTask?.cancel()
         isLoadingLyrics = true
@@ -1853,11 +2084,14 @@ private final class MediaManager: ObservableObject {
             guard lyricTrackKey == key else { return }
             lyrics = []
             lyricsAreSynced = false
-            let description = String(describing: error)
-            lyricsMessage = description.contains("notFound")
-                ? "Lirik untuk lagu ini tidak ditemukan."
-                : "Lirik tidak dapat dimuat. Periksa koneksi internet."
+            lyricsLookupKey = ""
+            lyricsMessage = error.localizedDescription
         }
+    }
+
+    func retryLyrics() {
+        lyricsLookupKey = ""
+        requestLyrics()
     }
 
     func command(_ command: String, player: String) async {
@@ -2234,11 +2468,13 @@ private struct SettingsView: View {
     @AppStorage("notchme.module.notes") private var notesEnabled = true
     @AppStorage("notchme.module.tasks") private var tasksEnabled = true
     @AppStorage("notchme.module.stopwatch") private var stopwatchEnabled = true
+    @AppStorage("notchme.notifications.enabled") private var notificationsEnabled = true
     @AppStorage("notchme.position.horizontal") private var horizontalOffset = 0.0
     @AppStorage("notchme.position.vertical") private var verticalOffset = 0.0
     @AppStorage("notchme.position.scale") private var panelScale = 1.0
     @State private var launchAtLoginEnabled = false
     @State private var loginError: String?
+    @State private var notificationAccessGranted = NotificationMirror().hasAccessibilityAccess
 
     private var displayNames: [String] {
         ["Automatic"] + NSScreen.screens.map(\.localizedName)
@@ -2254,13 +2490,19 @@ private struct SettingsView: View {
                 .tabItem { Label("Modules", systemImage: "square.grid.2x2") }
             appearanceSettings
                 .tabItem { Label("Appearance", systemImage: "circle.lefthalf.filled") }
+            notificationSettings
+                .tabItem { Label("Notifications", systemImage: "bell.badge") }
             aboutSettings
                 .tabItem { Label("About", systemImage: "info.circle") }
         }
-        .frame(width: 500, height: 340)
+        .frame(width: 500, height: 380)
         .padding(16)
         .onAppear {
             launchAtLoginEnabled = SMAppService.mainApp.status == .enabled
+            notificationAccessGranted = NotificationMirror().hasAccessibilityAccess
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            notificationAccessGranted = NotificationMirror().hasAccessibilityAccess
         }
     }
 
@@ -2484,6 +2726,37 @@ private struct SettingsView: View {
             Text("Bezel menyatu dengan notch MacBook. Dynamic Island tampil sebagai pill terpisah dengan bayangan.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
+        }
+        .formStyle(.grouped)
+    }
+
+    private var notificationSettings: some View {
+        Form {
+            Section("Notifikasi di notch") {
+                Toggle("Tampilkan banner notifikasi di NotchMe", isOn: $notificationsEnabled)
+                Text("NotchMe membaca banner yang sedang tampil lewat Aksesibilitas. Isi notifikasi diproses lokal dan tidak disimpan.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                HStack(spacing: 8) {
+                    Image(systemName: notificationAccessGranted ? "checkmark.circle.fill" : "lock.fill")
+                        .foregroundStyle(notificationAccessGranted ? .green : .secondary)
+                    Text(notificationAccessGranted ? "Akses Aksesibilitas aktif" : "Akses Aksesibilitas diperlukan")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Minta akses") {
+                        NotificationMirror.requestSystemAccessibilityAccess()
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                            notificationAccessGranted = NotificationMirror().hasAccessibilityAccess
+                        }
+                    }
+                    Button("Buka Pengaturan Sistem") {
+                        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
+                            NSWorkspace.shared.open(url)
+                        }
+                    }
+                }
+            }
         }
         .formStyle(.grouped)
     }

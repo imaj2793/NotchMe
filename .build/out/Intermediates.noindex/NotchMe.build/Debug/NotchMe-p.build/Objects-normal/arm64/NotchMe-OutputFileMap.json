@@ -6,6 +6,16 @@
     "pch" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/NotchMe-primary-Bridging-header.pch",
     "swift-dependencies" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/NotchMe-primary.swiftdeps"
   },
+  "/Users/macbookair/Documents/KULIAH/NOTCHME/Sources/NotchMe/AudioTapMonitor.swift" : {
+    "const-values" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/AudioTapMonitor.swiftconstvalues",
+    "dependencies" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/AudioTapMonitor.d",
+    "diagnostics" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/AudioTapMonitor.dia",
+    "index-unit-output-path" : "/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/AudioTapMonitor.o",
+    "llvm-bc" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/AudioTapMonitor.bc",
+    "object" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/AudioTapMonitor.o",
+    "swift-dependencies" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/AudioTapMonitor.swiftdeps",
+    "swiftmodule" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/AudioTapMonitor~partial.swiftmodule"
+  },
   "/Users/macbookair/Documents/KULIAH/NOTCHME/Sources/NotchMe/GlobalHotKey.swift" : {
     "const-values" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/GlobalHotKey.swiftconstvalues",
     "dependencies" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/GlobalHotKey.d",
@@ -95,6 +105,16 @@
     "object" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/NotchMeShape.o",
     "swift-dependencies" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/NotchMeShape.swiftdeps",
     "swiftmodule" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/NotchMeShape~partial.swiftmodule"
+  },
+  "/Users/macbookair/Documents/KULIAH/NOTCHME/Sources/NotchMe/NotificationMirror.swift" : {
+    "const-values" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/NotificationMirror.swiftconstvalues",
+    "dependencies" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/NotificationMirror.d",
+    "diagnostics" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/NotificationMirror.dia",
+    "index-unit-output-path" : "/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/NotificationMirror.o",
+    "llvm-bc" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/NotificationMirror.bc",
+    "object" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/NotificationMirror.o",
+    "swift-dependencies" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/NotificationMirror.swiftdeps",
+    "swiftmodule" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/NotificationMirror~partial.swiftmodule"
   },
   "/Users/macbookair/Documents/KULIAH/NOTCHME/Sources/NotchMe/SyncedLyricsView.swift" : {
     "const-values" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/SyncedLyricsView.swiftconstvalues",
