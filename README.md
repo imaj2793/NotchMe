@@ -1,6 +1,6 @@
 # NotchMe
 
-NotchMe is a free, open-source macOS notch companion. Its notch shape, display geometry, and panel frame handling. NotchMe does not use NotchNook branding or assets.
+NotchMe is a free, open-source macOS notch companion. Its notch shape, display geometry, and panel frame handling.
 
 ## Included so far
 
