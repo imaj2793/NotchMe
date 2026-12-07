@@ -51,6 +51,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
             "notchme.position.horizontal": 0.0,
             "notchme.position.vertical": 0.0,
             "notchme.position.scale": 1.0,
+            "notchme.position.island.horizontal": 0.0,
+            "notchme.position.island.vertical": 0.0,
+            "notchme.position.island.scale": 1.0,
             "notchme.appearance.style": "bezel",
             "notchme.appearance.glass": false,
             "notchme.module.media": true,
@@ -268,36 +271,43 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         hasNotch = detected != nil
         notchTopInset = hasNotch ? screen.safeAreaInsets.top : 0
         let appearance = UserDefaults.standard.string(forKey: "notchme.appearance.style") ?? "bezel"
-        let standardCollapsed = appearance == "bezel"
+        let isIsland = appearance == "island"
+        let standardCollapsed = (!isIsland)
             ? (detected.map { NSSize(width: $0.width, height: max(32, screen.safeAreaInsets.top)) } ?? NSSize(width: 190, height: 38))
-            : NSSize(width: 190, height: 36)
+            : NSSize(width: 220, height: 38)
         let collapsed: NSSize
         if activeNotification != nil {
-            collapsed = NSSize(width: 410, height: notchTopInset + 94)
-        } else if appearance == "bezel" && detected != nil && isMediaActivityActive {
-            collapsed = NSSize(width: (detected?.width ?? 190) + 140, height: notchTopInset + 48)
+            collapsed = NSSize(width: 410, height: (isIsland ? 0 : notchTopInset) + 94)
+        } else if isMediaActivityActive, (detected != nil || isIsland) {
+            // Match the bezel media activity pill for both modes.
+            let baseWidth = detected?.width ?? 210
+            collapsed = NSSize(width: baseWidth + 140, height: (isIsland ? 0 : notchTopInset) + 48)
         } else {
             collapsed = standardCollapsed
         }
         pillSize = collapsed
         let contentSize: NSSize
-        if isExpanded, appearance == "bezel" {
-            contentSize = NSSize(width: isCompactBezel ? 570 : 430,
-                                 height: (isCompactBezel ? 150 : 390) + notchTopInset)
-        } else if isExpanded {
-            contentSize = NSSize(width: 430, height: 390)
+        if isExpanded {
+            // Use the same compact nook design for both modes (bezel is perfect; island matches it).
+            let compact = isCompactBezel || isIsland
+            let expandedWidth: CGFloat = compact ? 570 : 430
+            let expandedHeight: CGFloat = (compact ? 150 : 390) + (isIsland ? 0 : notchTopInset)
+            contentSize = NSSize(width: expandedWidth, height: expandedHeight)
         } else {
             contentSize = collapsed
         }
-        let scale = CGFloat(min(1.4, max(0.7, UserDefaults.standard.double(forKey: "notchme.position.scale"))))
+        let scaleKey = isIsland ? "notchme.position.island.scale" : "notchme.position.scale"
+        let horizontalKey = isIsland ? "notchme.position.island.horizontal" : "notchme.position.horizontal"
+        let verticalKey = isIsland ? "notchme.position.island.vertical" : "notchme.position.vertical"
+        let scale = CGFloat(min(1.4, max(0.7, UserDefaults.standard.double(forKey: scaleKey))))
         panelContentSize = contentSize
         uiScale = scale
         let size = NSSize(width: contentSize.width * scale, height: contentSize.height * scale)
         let screenFrame = screen.frame
         let centerX = detected?.midX ?? screenFrame.midX
-        let topGap: CGFloat = appearance == "island" ? 9 : 0
-        let horizontalOffset = CGFloat(UserDefaults.standard.double(forKey: "notchme.position.horizontal"))
-        let verticalOffset = CGFloat(UserDefaults.standard.double(forKey: "notchme.position.vertical"))
+        let topGap: CGFloat = isIsland ? 24 : 0
+        let horizontalOffset = CGFloat(UserDefaults.standard.double(forKey: horizontalKey))
+        let verticalOffset = CGFloat(UserDefaults.standard.double(forKey: verticalKey))
         let origin = NSPoint(
             x: centerX - size.width / 2 + horizontalOffset,
             y: screenFrame.maxY - size.height - topGap - verticalOffset
@@ -347,7 +357,7 @@ struct NotchView: View {
     @StateObject private var calendar = CalendarManager()
     @AppStorage("notchme.notes") private var notes = ""
     @AppStorage("notchme.tasks") private var savedTasks = ""
-    @AppStorage("notchme.media.player") private var selectedPlayer = "Music"
+    @AppStorage("notchme.media.player") private var selectedPlayer = "Auto"
     @AppStorage("notchme.appearance.style") private var appearanceStyle = "bezel"
     @AppStorage("notchme.appearance.glass") private var glassAppearance = false
     @AppStorage("notchme.module.media") private var mediaEnabled = true
@@ -390,11 +400,11 @@ struct NotchView: View {
         VStack(spacing: 0) {
             if controller.isExpanded {
                 Group {
-                    if appearanceStyle == "bezel" {
-                        bezelExpandedNook
+                    if appearanceStyle == "island" {
+                        // Match the bezel "perfect" compact nook design for island mode too.
+                        islandExpandedNook
                     } else {
-                        expandedNook
-                            .padding(.top, appearanceStyle == "bezel" ? controller.notchTopInset : 0)
+                        bezelExpandedNook
                     }
                 }
                 .transition(.opacity.combined(with: .scale(scale: 0.98, anchor: .top)))
@@ -413,12 +423,11 @@ struct NotchView: View {
         .task(id: section) {
             switch section {
             case .media:
-                if appearanceStyle == "island" {
-                    while !Task.isCancelled {
-                        await media.refresh(player: selectedPlayer)
-                        controller.setMediaActivityActive(media.snapshot?.isPlaying == true)
-                        try? await Task.sleep(for: .milliseconds(700))
-                    }
+                // Keep media state fresh while in media tab (both modes).
+                while !Task.isCancelled {
+                    await media.refresh(player: selectedPlayer)
+                    controller.setMediaActivityActive(media.snapshot?.isPlaying == true)
+                    try? await Task.sleep(for: .milliseconds(700))
                 }
             case .calendar:
                 await calendar.loadUpcomingEvents()
@@ -429,12 +438,13 @@ struct NotchView: View {
             }
         }
         .task(id: "\(appearanceStyle)-\(selectedPlayer)") {
-            guard appearanceStyle == "bezel" else { return }
+            // Always poll selected player so collapsed pill/activity works in both modes.
             while !Task.isCancelled {
                 await media.refresh(player: selectedPlayer)
                 controller.setMediaActivityActive(media.snapshot?.isPlaying == true)
-                if media.snapshot?.isPlaying == true {
-                    audioVisualizer.start(bundleID: selectedPlayer == "Spotify" ? "com.spotify.client" : "com.apple.Music")
+                if media.snapshot?.isPlaying == true,
+                   let bundleID = media.snapshot?.bundleID {
+                    audioVisualizer.start(bundleID: bundleID)
                 } else {
                     audioVisualizer.stop()
                 }
@@ -448,7 +458,10 @@ struct NotchView: View {
             }
         }
         .onChange(of: media.lyricTrackID) { _ in
-            if showLyrics { media.requestLyrics() }
+            media.requestLyrics()
+        }
+        .onChange(of: showLyrics) { enabled in
+            if enabled { media.requestLyrics() }
         }
         .onChange(of: appearanceStyle) { style in
             if style == "bezel" {
@@ -488,6 +501,11 @@ struct NotchView: View {
                     .background {
                         if appearanceStyle == "bezel", controller.hasNotch {
                             NotchMeShape(topCornerRadius: 0, bottomCornerRadius: 25).fill(.black)
+                        } else if appearanceStyle == "island" {
+                            Capsule(style: .continuous)
+                                .fill(Color.black.opacity(0.96))
+                                .overlay(Capsule(style: .continuous).stroke(.white.opacity(0.12), lineWidth: 1))
+                                .shadow(color: .black.opacity(0.35), radius: 12, y: 5)
                         } else {
                             RoundedRectangle(cornerRadius: 28, style: .continuous)
                                 .fill(glassAppearance ? AnyShapeStyle(.ultraThinMaterial) : AnyShapeStyle(Color.black.opacity(0.96)))
@@ -496,14 +514,22 @@ struct NotchView: View {
                     }
                     .contentShape(Rectangle())
                     .onTapGesture { controller.setExpanded(true) }
-            } else if appearanceStyle == "bezel", controller.hasNotch,
-               controller.isMediaActivityActive, let snapshot = media.snapshot {
+            } else if controller.isMediaActivityActive, let snapshot = media.snapshot,
+                      ((appearanceStyle == "bezel" && controller.hasNotch) || appearanceStyle == "island") {
+                // Use the same media-activity pill design as bezel for island mode.
                 bezelActiveMediaPill(snapshot)
-                    .padding(.top, controller.notchTopInset + 4)
+                    .padding(.top, appearanceStyle == "bezel" && controller.hasNotch ? controller.notchTopInset + 4 : 0)
                     .frame(width: controller.pillSize.width, height: controller.pillSize.height, alignment: .top)
                     .background {
-                        NotchMeShape(topCornerRadius: 0, bottomCornerRadius: 22)
-                            .fill(.black)
+                        if appearanceStyle == "island" {
+                            Capsule(style: .continuous)
+                                .fill(Color.black.opacity(0.96))
+                                .overlay(Capsule(style: .continuous).stroke(.white.opacity(0.12), lineWidth: 1))
+                                .shadow(color: .black.opacity(0.35), radius: 12, y: 5)
+                        } else {
+                            NotchMeShape(topCornerRadius: 0, bottomCornerRadius: 22)
+                                .fill(.black)
+                        }
                     }
                     .contentShape(Rectangle())
                     .onTapGesture { controller.setExpanded(true) }
@@ -535,7 +561,7 @@ struct NotchView: View {
                         Color.clear
                     } else if appearanceStyle == "island" {
                         Capsule(style: .continuous)
-                            .fill(glassAppearance ? AnyShapeStyle(.ultraThinMaterial) : AnyShapeStyle(Color.black.opacity(0.94)))
+                            .fill(Color.black.opacity(0.94))
                             .overlay(Capsule(style: .continuous).stroke(.white.opacity(0.14), lineWidth: 1))
                     } else if controller.hasNotch {
                         NotchMeShape(topCornerRadius: 0, bottomCornerRadius: 12)
@@ -800,6 +826,66 @@ struct NotchView: View {
         }
     }
 
+    private var islandExpandedNook: some View {
+        VStack(spacing: 9) {
+            HStack(spacing: 7) {
+                bezelModeButton("Nook", symbol: "sparkle", selected: section == .home) { section = .home }
+                bezelModeButton("Tray", symbol: "tray", selected: section == .tray) { section = .tray }
+                if section != .home && section != .tray {
+                    Text(section.rawValue)
+                        .font(.system(size: 10, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.4))
+                        .padding(.leading, 5)
+                }
+                Spacer()
+                Button { controller.isPinned.toggle() } label: {
+                    Image(systemName: controller.isPinned ? "pin.fill" : "pin")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(controller.isPinned ? .white : .white.opacity(0.48))
+                        .frame(width: 26, height: 28)
+                }
+                .buttonStyle(.plain)
+                .help(controller.isPinned ? "Lepaskan panel" : "Sematkan panel")
+                Button { controller.openSettings() } label: {
+                    Image(systemName: "gearshape.fill")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.68))
+                        .frame(width: 28, height: 28)
+                        .background(.white.opacity(0.06), in: Circle())
+                }
+                .buttonStyle(.plain)
+                .help("Pengaturan NotchMe")
+            }
+
+            if section == .tray {
+                bezelTrayContent
+            } else if section == .home {
+                HStack(spacing: 0) {
+                    bezelMediaWidget
+                        .frame(width: 178, alignment: .leading)
+                    bezelDivider
+                    bezelCalendarWidget
+                        .frame(maxWidth: .infinity)
+                    bezelDivider
+                    bezelMirrorWidget
+                        .frame(width: 76)
+                }
+                .frame(height: 78)
+            } else {
+                bezelModuleDetail
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .frame(width: 570, height: 150, alignment: .top)
+        .background {
+            RoundedRectangle(cornerRadius: 34, style: .continuous)
+                .fill(.black.opacity(0.96))
+                .overlay(RoundedRectangle(cornerRadius: 34, style: .continuous).stroke(.white.opacity(0.1), lineWidth: 1))
+        }
+        .shadow(color: .black.opacity(0.38), radius: 24, y: 12)
+    }
+
     private var bezelDivider: some View {
         Rectangle()
             .fill(.white.opacity(0.08))
@@ -829,44 +915,55 @@ struct NotchView: View {
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(.white)
                         .lineLimit(1)
-                    Text(media.snapshot?.artist ?? "Buka Spotify atau Apple Music")
+                    Text(media.snapshot?.artist ?? "Putar audio dari aplikasi apa pun")
                         .font(.system(size: 10))
                         .foregroundStyle(.white.opacity(0.55))
                         .lineLimit(2)
-                    HStack(spacing: 7) {
-                        bezelTransportButton("backward.end.fill") { Task { await media.command("previous track", player: selectedPlayer) } }
-                        bezelTransportButton(media.snapshot?.isPlaying == true ? "pause.fill" : "play.fill") { Task { await media.command("playpause", player: selectedPlayer) } }
-                        bezelTransportButton("forward.end.fill") { Task { await media.command("next track", player: selectedPlayer) } }
-                        Button { toggleLyrics() } label: {
-                            Image(systemName: showLyrics ? "quote.bubble.fill" : "quote.bubble")
-                                .font(.system(size: 10, weight: .semibold))
-                                .foregroundStyle(showLyrics ? .cyan : .white.opacity(0.62))
-                                .frame(width: 22, height: 22)
+                    if media.snapshot?.canControl == true {
+                        HStack(spacing: 7) {
+                            bezelTransportButton("backward.end.fill") { Task { await media.command("previous track", player: selectedPlayer == "Auto" ? (media.snapshot?.sourceName == "Spotify" ? "Spotify" : "Music") : selectedPlayer) } }
+                            bezelTransportButton(media.snapshot?.isPlaying == true ? "pause.fill" : "play.fill") { Task { await media.command("playpause", player: selectedPlayer == "Auto" ? (media.snapshot?.sourceName == "Spotify" ? "Spotify" : "Music") : selectedPlayer) } }
+                            bezelTransportButton("forward.end.fill") { Task { await media.command("next track", player: selectedPlayer == "Auto" ? (media.snapshot?.sourceName == "Spotify" ? "Spotify" : "Music") : selectedPlayer) } }
+                            Button { toggleLyrics() } label: {
+                                Image(systemName: showLyrics ? "quote.bubble.fill" : "quote.bubble")
+                                    .font(.system(size: 10, weight: .semibold))
+                                    .foregroundStyle(showLyrics ? .cyan : .white.opacity(0.62))
+                                    .frame(width: 22, height: 22)
+                            }
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
+                    } else {
+                        Text(media.snapshot?.sourceName ?? "Sumber audio aktif")
+                            .font(.system(size: 9, weight: .medium))
+                            .foregroundStyle(.white.opacity(0.45))
+                            .lineLimit(1)
                     }
                 }
                 Spacer(minLength: 8)
                 if showLyrics {
                     bezelLyricsDetail
                 } else if let snapshot = media.snapshot {
-                    VStack(spacing: 2) {
-                        Slider(value: Binding(
-                            get: { scrubPosition ?? min(snapshot.position, max(snapshot.duration, 1)) },
-                            set: { scrubPosition = $0 }
-                        ), in: 0...max(snapshot.duration, 1), onEditingChanged: { editing in
-                            guard !editing, let position = scrubPosition else { return }
-                            scrubPosition = nil
-                            Task { await media.seek(to: position, player: selectedPlayer) }
-                        })
-                        .frame(width: 150)
-                        HStack {
-                            Text(mediaTime(snapshot.position))
-                            Spacer()
-                            Text("−\(mediaTime(max(0, snapshot.duration - snapshot.position)))")
+                    TimelineView(.periodic(from: .now, by: snapshot.isPlaying ? 0.25 : 60)) { context in
+                        let livePosition = max(0, snapshot.position(at: context.date))
+                        let sliderUpperBound = max(snapshot.duration, livePosition, 1)
+                        VStack(spacing: 2) {
+                            Slider(value: Binding(
+                                get: { scrubPosition ?? min(livePosition, sliderUpperBound) },
+                                set: { scrubPosition = $0 }
+                            ), in: 0...sliderUpperBound, onEditingChanged: { editing in
+                                guard !editing, let position = scrubPosition else { return }
+                                scrubPosition = nil
+                                Task { await media.seek(to: position, player: selectedPlayer) }
+                            })
+                            .frame(width: 150)
+                            HStack {
+                                Text(mediaTime(livePosition))
+                                Spacer()
+                                Text(snapshot.duration > 0 ? "−\(mediaTime(max(0, snapshot.duration - min(livePosition, snapshot.duration))))" : "--:--")
+                            }
+                            .font(.system(size: 8, design: .monospaced))
+                            .foregroundStyle(.white.opacity(0.42))
                         }
-                        .font(.system(size: 8, design: .monospaced))
-                        .foregroundStyle(.white.opacity(0.42))
                     }
                 }
             case .calendar:
@@ -1023,7 +1120,7 @@ struct NotchView: View {
                                 .font(.system(size: 11, weight: .semibold))
                                 .foregroundStyle(.white)
                                 .lineLimit(1)
-                            Text(media.snapshot?.artist ?? "Buka Apple Music")
+                            Text(media.snapshot?.artist ?? (media.snapshot?.sourceName ?? "Putar audio dari aplikasi apa pun"))
                                 .font(.system(size: 9, weight: .medium))
                                 .foregroundStyle(.white.opacity(0.55))
                                 .lineLimit(1)
@@ -1033,22 +1130,30 @@ struct NotchView: View {
                 .buttonStyle(.plain)
                 .help("Buka kontrol media")
 
-                HStack(spacing: 5) {
-                    bezelTransportButton("backward.end.fill") { Task { await media.command("previous track", player: selectedPlayer) } }
-                    bezelTransportButton(media.snapshot?.isPlaying == true ? "pause.fill" : "play.fill") {
-                        Task { await media.command("playpause", player: selectedPlayer) }
+                if media.snapshot?.canControl == true {
+                    HStack(spacing: 5) {
+                        bezelTransportButton("backward.end.fill") { Task { await media.command("previous track", player: selectedPlayer == "Auto" ? (media.snapshot?.sourceName == "Spotify" ? "Spotify" : "Music") : selectedPlayer) } }
+                        bezelTransportButton(media.snapshot?.isPlaying == true ? "pause.fill" : "play.fill") {
+                            Task { await media.command("playpause", player: selectedPlayer == "Auto" ? (media.snapshot?.sourceName == "Spotify" ? "Spotify" : "Music") : selectedPlayer) }
+                        }
+                        bezelTransportButton("forward.end.fill") { Task { await media.command("next track", player: selectedPlayer == "Auto" ? (media.snapshot?.sourceName == "Spotify" ? "Spotify" : "Music") : selectedPlayer) } }
+                        Button { toggleLyrics() } label: {
+                            Image(systemName: showLyrics ? "quote.bubble.fill" : "quote.bubble")
+                                .font(.system(size: 9, weight: .semibold))
+                                .foregroundStyle(showLyrics ? .cyan : .white.opacity(0.58))
+                                .frame(width: 22, height: 22)
+                        }
+                        .buttonStyle(.plain)
+                        .help(showLyrics ? "Tampilkan info lagu" : "Tampilkan lirik")
                     }
-                    bezelTransportButton("forward.end.fill") { Task { await media.command("next track", player: selectedPlayer) } }
-                    Button { toggleLyrics() } label: {
-                        Image(systemName: showLyrics ? "quote.bubble.fill" : "quote.bubble")
-                            .font(.system(size: 9, weight: .semibold))
-                            .foregroundStyle(showLyrics ? .cyan : .white.opacity(0.58))
-                            .frame(width: 22, height: 22)
-                    }
-                    .buttonStyle(.plain)
-                    .help(showLyrics ? "Tampilkan info lagu" : "Tampilkan lirik")
+                    .padding(.top, 1)
+                } else {
+                    Text(media.snapshot?.sourceName ?? "Sumber audio aktif")
+                        .font(.system(size: 9, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.45))
+                        .lineLimit(1)
+                        .padding(.top, 1)
                 }
-                .padding(.top, 1)
             }
         }
     }
@@ -1271,6 +1376,7 @@ struct NotchView: View {
                 .buttonStyle(.plain)
                 .help(showLyrics ? "Tutup lirik" : "Tampilkan lirik lagu")
                 Picker("Pemutar", selection: $selectedPlayer) {
+                    Text("Otomatis (Semua sumber)").tag("Auto")
                     Text("Apple Music").tag("Music")
                     Text("Spotify").tag("Spotify")
                 }
@@ -1309,38 +1415,50 @@ struct NotchView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(moduleSurface())
 
-                VStack(spacing: 3) {
-                    Slider(value: Binding(
-                        get: { scrubPosition ?? min(snapshot.position, max(snapshot.duration, 1)) },
-                        set: { scrubPosition = $0 }
-                    ), in: 0...max(snapshot.duration, 1), onEditingChanged: { isEditing in
-                        guard !isEditing, let position = scrubPosition else { return }
-                        scrubPosition = nil
-                        Task { await media.seek(to: position, player: selectedPlayer) }
-                    })
-                    HStack {
-                        Text(mediaTime(snapshot.position))
-                        Spacer()
-                        Text("−\(mediaTime(max(0, snapshot.duration - snapshot.position)))")
+                TimelineView(.periodic(from: .now, by: snapshot.isPlaying ? 0.25 : 60)) { context in
+                    let livePosition = max(0, snapshot.position(at: context.date))
+                    let sliderUpperBound = max(snapshot.duration, livePosition, 1)
+                    VStack(spacing: 3) {
+                        Slider(value: Binding(
+                            get: { scrubPosition ?? min(livePosition, sliderUpperBound) },
+                            set: { scrubPosition = $0 }
+                        ), in: 0...sliderUpperBound, onEditingChanged: { isEditing in
+                            guard !isEditing, let position = scrubPosition else { return }
+                            scrubPosition = nil
+                            Task { await media.seek(to: position, player: selectedPlayer) }
+                        })
+                        HStack {
+                            Text(mediaTime(livePosition))
+                            Spacer()
+                            Text(snapshot.duration > 0 ? "−\(mediaTime(max(0, snapshot.duration - min(livePosition, snapshot.duration))))" : "--:--")
+                        }
+                        .font(.system(size: 10, design: .monospaced))
+                        .foregroundStyle(.white.opacity(0.42))
                     }
-                    .font(.system(size: 10, design: .monospaced))
-                    .foregroundStyle(.white.opacity(0.42))
                 }
 
-                HStack(spacing: 26) {
-                    mediaControl("backward.end.fill") { Task { await media.command("previous track", player: selectedPlayer) } }
-                    mediaControl(snapshot.isPlaying ? "pause.fill" : "play.fill", prominent: true) {
-                        Task { await media.command("playpause", player: selectedPlayer) }
+                if snapshot.canControl {
+                    HStack(spacing: 26) {
+                        mediaControl("backward.end.fill") { Task { await media.command("previous track", player: selectedPlayer == "Auto" ? (snapshot.sourceName == "Spotify" ? "Spotify" : "Music") : selectedPlayer) } }
+                        mediaControl(snapshot.isPlaying ? "pause.fill" : "play.fill", prominent: true) {
+                            Task { await media.command("playpause", player: selectedPlayer == "Auto" ? (snapshot.sourceName == "Spotify" ? "Spotify" : "Music") : selectedPlayer) }
+                        }
+                        mediaControl("forward.end.fill") { Task { await media.command("next track", player: selectedPlayer == "Auto" ? (snapshot.sourceName == "Spotify" ? "Spotify" : "Music") : selectedPlayer) } }
                     }
-                    mediaControl("forward.end.fill") { Task { await media.command("next track", player: selectedPlayer) } }
+                    .frame(maxWidth: .infinity)
+                } else {
+                    Text("Kontrol play/pause/seek hanya tersedia untuk Apple Music & Spotify. Sumber ini terdeteksi dari audio aktif.")
+                        .font(.system(size: 10))
+                        .foregroundStyle(.white.opacity(0.45))
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
                 }
-                .frame(maxWidth: .infinity)
             } else {
                 VStack(spacing: 10) {
                     Image(systemName: media.needsAutomationPermission ? "lock.shield" : "music.note")
                         .font(.system(size: 24, weight: .light))
                         .foregroundStyle(.white.opacity(0.65))
-                    Text(media.message ?? "Buka Apple Music atau Spotify untuk mulai.")
+                    Text(media.message ?? "Putar audio dari aplikasi apa pun (browser, WhatsApp, VC/call, dll) atau pilih Apple Music/Spotify.")
                         .font(.system(size: 12))
                         .foregroundStyle(.white.opacity(0.58))
                         .multilineTextAlignment(.center)
@@ -2014,11 +2132,14 @@ private final class MediaManager: ObservableObject {
             return
         }
 
-        let trackKey = "\(player)|\(currentSnapshot.title)|\(currentSnapshot.artist)|\(currentSnapshot.album)"
+        let trackKey = "\(player)|\(currentSnapshot.bundleID ?? "")|\(currentSnapshot.title)|\(currentSnapshot.artist)|\(currentSnapshot.album)"
         let playbackJustStarted = currentSnapshot.isPlaying && snapshot?.isPlaying != true
-        let lyricTrackChanged = "\(currentSnapshot.title)|\(currentSnapshot.artist)|\(currentSnapshot.album)" != lyricTrackKey
+        let lyricIdentity = currentSnapshot.isTrackMetadata
+            ? "\(currentSnapshot.title)|\(currentSnapshot.artist)|\(currentSnapshot.album)"
+            : ""
+        let lyricTrackChanged = lyricIdentity != lyricTrackKey
         snapshot = currentSnapshot
-        let lyricKey = "\(currentSnapshot.title)|\(currentSnapshot.artist)|\(currentSnapshot.album)"
+        let lyricKey = lyricIdentity
         if lyricTrackChanged {
             lyricTrackKey = lyricKey
             lyricTrackID = lyricKey
@@ -2030,13 +2151,18 @@ private final class MediaManager: ObservableObject {
             isLoadingLyrics = false
             lyricsMessage = nil
         }
-        if currentSnapshot.isPlaying && (lyricTrackChanged || playbackJustStarted) {
-            requestLyrics()
+        // Lyrics only for real track metadata (Apple Music/Spotify track info).
+        if currentSnapshot.isTrackMetadata {
+            if lyricTrackChanged || (currentSnapshot.isPlaying && playbackJustStarted) || (currentSnapshot.isPlaying && lyrics.isEmpty && !isLoadingLyrics && lyricsLookupKey != lyricKey) {
+                requestLyrics()
+            }
+        } else {
+            lyricsMessage = "Lirik tersedia untuk lagu (metadata track)."
         }
         if trackKey != artworkTrackKey {
             artworkTrackKey = trackKey
             artwork = nil
-            artwork = await observer.artwork(for: player)
+            artwork = await observer.artwork(for: player, bundleID: currentSnapshot.bundleID)
         }
         message = nil
         needsAutomationPermission = false
@@ -2057,6 +2183,10 @@ private final class MediaManager: ObservableObject {
     func requestLyrics() {
         guard let snapshot else {
             lyricsMessage = "Putar lagu untuk mencari lirik."
+            return
+        }
+        guard snapshot.isTrackMetadata else {
+            lyricsMessage = "Lirik tersedia untuk lagu (metadata track)."
             return
         }
         let key = "\(snapshot.title)|\(snapshot.artist)|\(snapshot.album)"
@@ -2084,7 +2214,8 @@ private final class MediaManager: ObservableObject {
             guard lyricTrackKey == key else { return }
             lyrics = []
             lyricsAreSynced = false
-            lyricsLookupKey = ""
+            // Keep lookup key to avoid auto-spamming LRCLIB on every refresh; manual retry clears it.
+            lyricsLookupKey = key
             lyricsMessage = error.localizedDescription
         }
     }
@@ -2469,9 +2600,13 @@ private struct SettingsView: View {
     @AppStorage("notchme.module.tasks") private var tasksEnabled = true
     @AppStorage("notchme.module.stopwatch") private var stopwatchEnabled = true
     @AppStorage("notchme.notifications.enabled") private var notificationsEnabled = true
-    @AppStorage("notchme.position.horizontal") private var horizontalOffset = 0.0
-    @AppStorage("notchme.position.vertical") private var verticalOffset = 0.0
-    @AppStorage("notchme.position.scale") private var panelScale = 1.0
+    @AppStorage("notchme.position.horizontal") private var bezelHorizontalOffset = 0.0
+    @AppStorage("notchme.position.vertical") private var bezelVerticalOffset = 0.0
+    @AppStorage("notchme.position.scale") private var bezelPanelScale = 1.0
+    @AppStorage("notchme.position.island.horizontal") private var islandHorizontalOffset = 0.0
+    @AppStorage("notchme.position.island.vertical") private var islandVerticalOffset = 0.0
+    @AppStorage("notchme.position.island.scale") private var islandPanelScale = 1.0
+    @State private var positionMode = "bezel"
     @State private var launchAtLoginEnabled = false
     @State private var loginError: String?
     @State private var notificationAccessGranted = NotificationMirror().hasAccessibilityAccess
@@ -2500,6 +2635,7 @@ private struct SettingsView: View {
         .onAppear {
             launchAtLoginEnabled = SMAppService.mainApp.status == .enabled
             notificationAccessGranted = NotificationMirror().hasAccessibilityAccess
+            positionMode = appearanceStyle
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             notificationAccessGranted = NotificationMirror().hasAccessibilityAccess
@@ -2553,14 +2689,37 @@ private struct SettingsView: View {
         .formStyle(.grouped)
     }
 
+    private var selectedHorizontalOffset: Binding<Double> {
+        positionMode == "island" ? $islandHorizontalOffset : $bezelHorizontalOffset
+    }
+
+    private var selectedVerticalOffset: Binding<Double> {
+        positionMode == "island" ? $islandVerticalOffset : $bezelVerticalOffset
+    }
+
+    private var selectedPanelScale: Binding<Double> {
+        positionMode == "island" ? $islandPanelScale : $bezelPanelScale
+    }
+
     private var positionSettings: some View {
         Form {
+            Section("Mode yang diatur") {
+                Picker("Mode", selection: $positionMode) {
+                    Text("Blend with Bezel").tag("bezel")
+                    Text("Dynamic Island").tag("island")
+                }
+                .pickerStyle(.segmented)
+                Text("Setelan posisi/ukuran disimpan terpisah untuk tiap mode.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
             Section {
                 positionPreview
                     .frame(height: 104)
                     .listRowInsets(EdgeInsets(top: 2, leading: 4, bottom: 2, trailing: 4))
             } header: {
-                Text("Pratinjau langsung")
+                Text("Pratinjau langsung (\(positionMode == "island" ? "Dynamic Island" : "Blend with Bezel"))")
             }
 
             Section("Posisi panel") {
@@ -2568,22 +2727,22 @@ private struct SettingsView: View {
                     HStack {
                         Text("Kiri / kanan")
                         Spacer()
-                        Text(offsetLabel(horizontalOffset))
+                        Text(offsetLabel(selectedHorizontalOffset.wrappedValue))
                             .foregroundStyle(.secondary)
                             .monospacedDigit()
                     }
-                    Slider(value: $horizontalOffset, in: -300...300, step: 1)
+                    Slider(value: selectedHorizontalOffset, in: -300...300, step: 1)
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
                         Text("Atas / bawah")
                         Spacer()
-                        Text(offsetLabel(verticalOffset))
+                        Text(offsetLabel(selectedVerticalOffset.wrappedValue))
                             .foregroundStyle(.secondary)
                             .monospacedDigit()
                     }
-                    Slider(value: $verticalOffset, in: -200...300, step: 1)
+                    Slider(value: selectedVerticalOffset, in: -200...300, step: 1)
                     Text("Nilai positif menggeser panel ke bawah.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -2595,20 +2754,26 @@ private struct SettingsView: View {
                     HStack {
                         Text("Skala")
                         Spacer()
-                        Text("\(Int((panelScale * 100).rounded()))%")
+                        Text("\(Int((selectedPanelScale.wrappedValue * 100).rounded()))%")
                             .foregroundStyle(.secondary)
                             .monospacedDigit()
                     }
-                    Slider(value: $panelScale, in: 0.7...1.4, step: 0.05)
+                    Slider(value: selectedPanelScale, in: 0.7...1.4, step: 0.05)
                 }
             }
 
             HStack {
                 Spacer()
-                Button("Reset ke default") {
-                    horizontalOffset = 0
-                    verticalOffset = 0
-                    panelScale = 1
+                Button("Reset mode ini") {
+                    if positionMode == "island" {
+                        islandHorizontalOffset = 0
+                        islandVerticalOffset = 0
+                        islandPanelScale = 1
+                    } else {
+                        bezelHorizontalOffset = 0
+                        bezelVerticalOffset = 0
+                        bezelPanelScale = 1
+                    }
                 }
             }
         }
@@ -2617,11 +2782,11 @@ private struct SettingsView: View {
 
     private var positionPreview: some View {
         GeometryReader { geometry in
-            let scale = CGFloat(panelScale)
+            let scale = CGFloat(selectedPanelScale.wrappedValue)
             let panelWidth = min(260 * scale, geometry.size.width - 16)
             let panelHeight = 76 * scale
-            let centerX = geometry.size.width / 2 + CGFloat(horizontalOffset) * 0.22
-            let top = min(max(2, 8 + CGFloat(verticalOffset) * 0.12), geometry.size.height - panelHeight - 2)
+            let centerX = geometry.size.width / 2 + CGFloat(selectedHorizontalOffset.wrappedValue) * 0.22
+            let top = min(max(2, 8 + CGFloat(selectedVerticalOffset.wrappedValue) * 0.12), geometry.size.height - panelHeight - 2)
 
             ZStack(alignment: .topLeading) {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
@@ -2756,6 +2921,20 @@ private struct SettingsView: View {
                         }
                     }
                 }
+            }
+
+            Section("Notifikasi bawaan macOS") {
+                Text("macOS tidak mengizinkan aplikasi biasa memblokir/menyembunyikan banner notifikasi sistem aplikasi lain secara otomatis. Untuk menghindari notif dobel, ubah gaya notifikasi app di System Settings.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Button("Buka Pengaturan Notifikasi Sistem") {
+                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.notifications") {
+                        NSWorkspace.shared.open(url)
+                    }
+                }
+                Text("Tips: pilih aplikasi (WhatsApp, Messages, dll) lalu set Alerts/Banners ke None, atau matikan sementara saat ingin pakai NotchMe saja.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)

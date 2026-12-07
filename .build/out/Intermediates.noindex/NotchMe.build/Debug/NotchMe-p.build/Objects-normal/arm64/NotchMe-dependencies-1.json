@@ -2,843 +2,843 @@
   {
     "isFramework" : true,
     "moduleName" : "AVFAudio",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/AVFAudio.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/AVFAudio-JRZZS8T0625G.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "AVFoundation",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/AVFoundation.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/AVFoundation-OTQ6SD3DAWU7.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "Accessibility",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/Accessibility.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/Accessibility-26H9874WG5MHN.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "AppKit",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/AppKit.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/AppKit-10WSZM1SN6N48.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "AudioToolbox",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/AudioToolbox.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/AudioToolbox-2O20H2742DRY5.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "ColorSync",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/ColorSync.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/ColorSync-2ZRTOQBKG92JL.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "Combine",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/Combine.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/Combine-1NN8JL4H3U4L.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "CoreAudio",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/CoreAudio.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreAudio-1B3HUCSXBFONN.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "CoreData",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/CoreData.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreData-18HJHQ7F8DN4C.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "CoreFoundation",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/CoreFoundation.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreFoundation-IDZS2C9VDQOT.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "CoreGraphics",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/CoreGraphics.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreGraphics-3FA54LF6TQXGY.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "CoreImage",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/CoreImage.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreImage-21S4IVUAUMEPB.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "CoreLocation",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/CoreLocation.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreLocation-1DYLUP308P1CP.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "CoreMIDI",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/CoreMIDI.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreMIDI-3T1ID4FIEEHHU.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "CoreML",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/CoreML.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreML-29KT6VAZQUAYV.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "CoreMedia",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/CoreMedia.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreMedia-7JJKO446OG25.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "CoreText",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/CoreText.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreText-9BC0U1O52BXC.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "CoreTransferable",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/CoreTransferable.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreTransferable-O8VLCOCZ26D4.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "CoreVideo",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/CoreVideo.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreVideo-3BHMIAMDUCJKT.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "Darwin",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/Darwin.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/Darwin-3VEP02BBTZ9AQ.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "DataDetection",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/DataDetection.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/DataDetection-828XE6ASJHUW.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "DeveloperToolsSupport",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/DeveloperToolsSupport.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/DeveloperToolsSupport-3UVFOF0XEGYT0.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "Dispatch",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/Dispatch.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/Dispatch-E4JXIC2Q35DS.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "EventKit",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/EventKit.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/EventKit-39N6TXONY16TF.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "Foundation",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/Foundation.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/Foundation-3BC3HFE46EZZ2.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "IOKit",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/IOKit.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/IOKit-1KRUX9IAJQZV8.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "ImageIO",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/ImageIO.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/ImageIO-3F0NZN0NZ3AOJ.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "MediaToolbox",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/MediaToolbox.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/MediaToolbox-3GAVR10J50KBW.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "Metal",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/Metal.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/Metal-2VYUGLN87AVH0.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "OSLog",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/OSLog.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/OSLog-3SDFQJBG33ALD.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "ObjectiveC",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/ObjectiveC.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/ObjectiveC-2E14P0NBQP6LM.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "Observation",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/Observation.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/Observation-3B8D8YLJKZIVC.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "PDFKit",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/PDFKit.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/PDFKit-2DRCZZRYMYP4M.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "QuartzCore",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/QuartzCore.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/QuartzCore-HLS3VSFQWWB2.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "QuickLookUI",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/QuickLookUI.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/QuickLookUI-8CUPGOHA827L.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "Spatial",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/Spatial.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/Spatial-2FY3723RUYCUB.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "Swift",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/Swift.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/Swift-33A546ANAZRSA.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "SwiftOnoneSupport",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/SwiftOnoneSupport.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/SwiftOnoneSupport-3RX7VG64X9THL.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "SwiftUI",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/SwiftUI.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/SwiftUI-2ABFNJU63FK7D.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "SwiftUICore",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/SwiftUICore.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/SwiftUICore-3GTU7H4739727.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "Symbols",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/Symbols.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/Symbols-LUOMSSCTK4AD.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "Synchronization",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/Synchronization.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/Synchronization-3I8EZ6GMJE54F.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "System",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/System.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/System-3ARHQHND74H4M.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "UniformTypeIdentifiers",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/UniformTypeIdentifiers.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/UniformTypeIdentifiers-3PHEEETO6ZEM6.swiftmodule"
   },
   {
     "isFramework" : true,
     "moduleName" : "VideoToolbox",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/VideoToolbox.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/VideoToolbox-3L3KXJ0OEPUGV.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "XPC",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/XPC.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/XPC-1BQNTE8GJ35QC.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "_Builtin_float",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/_Builtin_float.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_float-1YINMKQZK4PA9.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "_Concurrency",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/_Concurrency.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_Concurrency-FNQ3ER91YRIP.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "_DarwinFoundation1",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/_DarwinFoundation1.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_DarwinFoundation1-3SENFYUBR09K7.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "_DarwinFoundation2",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/_DarwinFoundation2.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_DarwinFoundation2-FBG96X1RGEWC.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "_DarwinFoundation3",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/_DarwinFoundation3.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_DarwinFoundation3-1AXPFIC7DZI8W.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "_StringProcessing",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/_StringProcessing.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_StringProcessing-1LTKSIETL2Q6K.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "os",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/os.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/os-2FMNLUF4AXRIV.swiftmodule"
   },
   {
     "isFramework" : false,
     "moduleName" : "simd",
-    "modulePath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/swift\/macosx\/prebuilt-modules\/27.2\/simd.swiftmodule\/arm64e-apple-macos.swiftmodule"
+    "modulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/simd-1EH9GVZ9R3O6F.swiftmodule"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/AVFAudio.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/AVFAudio-7U8BA3W7D4VBAWGMVJ847H4W1.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/AVFAudio.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/AVFAudio-8I3YB1MRBQKYU5YS9PN7WP78.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "AVFAudio"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/AVFoundation.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/AVFoundation-7IGMHUX1QOW69UIU81W46ISLK.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/AVFoundation.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/AVFoundation-282U1ZDXSQAXCS0SS0E0W7W9R.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "AVFoundation"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/Accessibility.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/Accessibility-C5WQSD2ZP4SBRIXWEZN9K3W6A.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/Accessibility.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/Accessibility-AAY8Y1NZMCRLG90KXRMWQGSV3.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "Accessibility"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/AppKit.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/AppKit-CG3PM9IGPCLZTP57WHX407JJ2.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/AppKit.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/AppKit-5HTAWJY2GZGVDNKMMR96ZZWI5.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "AppKit"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/ApplicationServices.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/ApplicationServices-C4D5HO5FQ4CJMJ1L12NVHBQ27.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/ApplicationServices.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/ApplicationServices-D1KYZP84M145J79HILNYO5YUO.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "ApplicationServices"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/AudioToolbox.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/AudioToolbox-5DSJ5IGNX7RMCXF49QYL6TGUG.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/AudioToolbox.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/AudioToolbox-BH1EDG6V6I4F5OXBKNVE3T7BP.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "AudioToolbox"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/CFNetwork.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CFNetwork-8BKQWYLRUIUJZS2D4T09SQ68F.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/CFNetwork.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CFNetwork-7JFDKRL83N5RNRU7PM8VTCADJ.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CFNetwork"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/cups.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CUPS-BAC62988TPYC4FAHGJPJR5DNB.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/include\/cups.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CUPS-EGRKIHWS28SM5Y4SS74P740HS.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CUPS"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/Carbon.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/Carbon-D7Q8VED2X8NQ2X2Q4Q8S9YHOG.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/Carbon.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/Carbon-T58S684L90M72BP96QFUORN8.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "Carbon"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/Cocoa.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/Cocoa-EG6QT7ITCYAR0PCG8MAM4QTBG.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/Cocoa.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/Cocoa-2EJMSSRUEPLMR3A4X41XQNUFI.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "Cocoa"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/ColorSync.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/ColorSync-QON8I3SLNLJ1666MSJ3BSNI2.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/ColorSync.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/ColorSync-A1N93P8GQS1QYY449QTQWYKNL.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "ColorSync"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/CoreAudio.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreAudio-C1ECZFX8V84ISAYJJ8XW0AA7X.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/CoreAudio.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreAudio-18UJ8NSJFAVT89T3U6CT10ENM.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CoreAudio"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/CoreAudioTypes.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreAudioTypes-9R8F6HWBEPJICIGYSFTU3G40H.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/CoreAudioTypes.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreAudioTypes-1R3MH21Q84IKH2F9DDSS8QZVH.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CoreAudioTypes"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/CoreData.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreData-4F1S6U0Y8S33YCJL9JTNQADSR.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/CoreData.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreData-CRXLH9R3PNLA1ML0I7PZJT872.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CoreData"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/CoreFoundation.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreFoundation-421JDVBKM1JC4VP6X89D7IG2X.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/CoreFoundation.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreFoundation-57GWY0FLFFE7LWD98YH6FLZR1.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CoreFoundation"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/CoreGraphics.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreGraphics-91I7VQ9AZOJT6VOUDNCPURQUJ.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/CoreGraphics.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreGraphics-8TPC4GU2XPUS7S5ILGZQFPSFT.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CoreGraphics"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/CoreImage.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreImage-AJ9RAP1YCTY5OV6IS74BKQWC8.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/CoreImage.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreImage-18KQAU2N07PJVXC4MFWV5UTWL.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CoreImage"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/CoreLocation.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreLocation-4FSLQF1BVRRHOHQ4LRSGZSY9L.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/CoreLocation.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreLocation-F4W5RFW7TTGY9XNQ8T1WH6D7M.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CoreLocation"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/CoreMIDI.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreMIDI-AL3BDPPSV4VLG3U9H5MUBGRC5.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/CoreMIDI.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreMIDI-7T3DTDNJF2R0V6BBXZQH2CMIC.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CoreMIDI"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/CoreML.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreML-5JQ6S7Z0QFXQPZ09LG06KOH8P.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/CoreML.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreML-5D39I1Y06GZWDEYSO6RYAWACR.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CoreML"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/CoreMedia.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreMedia-7PZIW7YTWCCZ5M804RQ5RKN5R.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/CoreMedia.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreMedia-CO9VZY5231UD5XAOJ7EJMKQ26.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CoreMedia"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/CoreServices.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreServices-BYLPPYVPNG5BIDHMZROL8EF6R.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/CoreServices.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreServices-9D2E2M6JLLMYJW1XMCURLAG6P.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CoreServices"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/CoreText.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreText-4PUL2JZRETOVIFEZWS2V7P8N7.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/CoreText.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreText-6KSYHCSH3PL4YBIBLFSZUAC0V.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CoreText"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/CoreTransferable.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreTransferable-4G7S30ZWNU9KW8BMS59X72AI7.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/CoreTransferable.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreTransferable-6T7Z5HPKOD4QC6JK1TMZHBFM6.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CoreTransferable"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/CoreVideo.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreVideo-2DO5MU8VXTW51TRPPHKANXE6B.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/CoreVideo.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/CoreVideo-1SVGDU4D0SJTLPTT8QTIRLY01.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "CoreVideo"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/Darwin.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/Darwin-1CS5JCXFKVO008Y4FTYVONBGI.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/include\/Darwin.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/Darwin-96C5XQD8EYG997HEUONHT8S4M.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "Darwin"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/DataDetection.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/DataDetection-6Z0H2GH9WR1HWX2MHODRHY38J.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/DataDetection.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/DataDetection-1MCH08STGLWM98S9PE4SVDGK3.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "DataDetection"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/DeveloperToolsSupport.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/DeveloperToolsSupport-1621BC7DTOAYPKNWLOE92WMSU.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/DeveloperToolsSupport.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/DeveloperToolsSupport-8ZW7UEF4M5VQROSTS96ANY50L.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "DeveloperToolsSupport"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/DiskArbitration.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/DiskArbitration-CIODYNIPK75T7PUHO3NZSF03Y.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/DiskArbitration.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/DiskArbitration-CY1YNCIVUTL8VNCIRZ90EL24R.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "DiskArbitration"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/dispatch.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/Dispatch-8637TREY200BGWXEJHBDTKVZL.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/include\/dispatch.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/Dispatch-EQVKG8OB20U90IIRW9GJE5NJR.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "Dispatch"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/EventKit.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/EventKit-7Q377DL73F9DRVFZBZTPWV1BN.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/EventKit.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/EventKit-4X77MP2ZNQKAYB9ZSV82XOFAY.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "EventKit"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/Foundation.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/Foundation-2Q7NNGKSNI5OTP3PMIZG39BBV.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/Foundation.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/Foundation-EHA3KGQEOF66CCUL98L0YQ3O1.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "Foundation"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/IOKit.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/IOKit-2XAENTQJWTF0VNLNE4D01FKZC.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/IOKit.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/IOKit-1RGKL6HOUSXCPMX5YF9M3WE98.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "IOKit"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/IOSurface.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/IOSurface-EFWPHPW1CO6RDHJYCB9UUIAQ2.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/IOSurface.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/IOSurface-AWLDV8ZGAKKJXIQL68S9EWZN8.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "IOSurface"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/ImageIO.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/ImageIO-AA2300OOAGE31WAF1WWJPA0NB.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/ImageIO.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/ImageIO-581D7BJPCLNS2XS7C02D53WAL.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "ImageIO"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/DarwinBasic.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/MachO-46V13C84U2VMPFRNMBUJKL6LS.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/include\/DarwinBasic.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/MachO-13EBQB43GZV2VJ5YKIGLYU79Q.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "MachO"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/MediaToolbox.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/MediaToolbox-3TWJY76V5AX5RCHNPCGX07XCC.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/MediaToolbox.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/MediaToolbox-E1VG3DG58VMMT600WFF0F2I3R.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "MediaToolbox"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/Metal.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/Metal-3TKXZOGFIZFQUPAIBNZEWKLFF.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/Metal.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/Metal-1G8DINEPVT6VR5BGB65R4GGZ4.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "Metal"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/OSLog.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/OSLog-CL7XA50JOAA76NKHF8DXX7I0R.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/OSLog.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/OSLog-4MHM1G700ALOO6EIU8Z2ZMCY5.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "OSLog"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/ObjectiveC.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/ObjectiveC-6CDLC0ZE3CEPEFRRLRT7UUTY.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/include\/ObjectiveC.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/ObjectiveC-5FEQ7BSE7G587B4ZHMHHODVXI.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "ObjectiveC"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/OpenGL.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/OpenGL-D373FWSD8QHPV77BTM55R9V1D.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/OpenGL.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/OpenGL-DOJM3UA9QRP9G400R9LL62A8R.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "OpenGL"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/PDFKit.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/PDFKit-A0DCVD3VEN8EC0I8J8ZRX2NWE.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/PDFKit.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/PDFKit-A4EW7ILXRREGW2UP25LP160PK.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "PDFKit"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/QuartzCore.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/QuartzCore-8GC18YQOPY7INL6W9OCM9F4R3.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/QuartzCore.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/QuartzCore-4042QO0TH1WUUHPI0T8ENW0CF.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "QuartzCore"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/QuickLook.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/QuickLook-B0KL4FUXLMD521JSN67TS3D70.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/QuickLook.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/QuickLook-EDF6ADUKL3JHH7EBLTA0CRHL2.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "QuickLook"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/QuickLookUI.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/QuickLookUI-1P19Q70Z7F1Z49ITI1DTJKF8T.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/QuickLookUI.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/QuickLookUI-48R9BX8XK8NZVKFQBN62NUDTS.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "QuickLookUI"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/Security.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/Security-AJMZ72DUHT32I1Y53A25CAFKU.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/Security.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/Security-9BOTDFEXKIXRX6Z594TAX8N9I.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "Security"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/ServiceManagement.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/ServiceManagement-18O031K7JTL551JLHTA40ZAOH.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/ServiceManagement.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/ServiceManagement-FMGGSJH6OTKVHQXSMO5NXNGU.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "ServiceManagement"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/Spatial\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/Spatial-A202TIFBOO91YJPCUC9K903Y2.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/include\/Spatial\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/Spatial-DAGKWLCSZ7RAVNLHINO9S3CEV.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "Spatial"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/lib\/swift\/shims\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/SwiftShims-DZFNOK1BBBIHDVEW8U4URYS22.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/lib\/swift\/shims\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/SwiftShims-AE1S3HOT8JWRTQJ400XERG0X0.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "SwiftShims"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/SwiftUI.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/SwiftUI-5C1G4ZXEU7WOCGVMDWH3LPRFG.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/SwiftUI.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/SwiftUI-6RZUCUSE5VU29H7O9IM2E5CH.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "SwiftUI"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/SwiftUICore.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/SwiftUICore-56OY2HTR2HCF5K0T66CXLMRMI.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/SwiftUICore.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/SwiftUICore-19CFDN82IJRWVA5Q8WZ3P80X9.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "SwiftUICore"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/Symbols.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/Symbols-7C8R5VKCRDNYE2TSRNI751WA2.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/Symbols.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/Symbols-AIF0FOSB3DFRAKRNWLAI8DTBU.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "Symbols"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/UniformTypeIdentifiers.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/UniformTypeIdentifiers-4ZBPM7VA7MCGI8085N2V9NGSG.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/UniformTypeIdentifiers.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/UniformTypeIdentifiers-XRXTYUT225TXUPTR19ZSSTWI.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "UniformTypeIdentifiers"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/VideoToolbox.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/VideoToolbox-COJ424G4VTIBMITMEPJWIS8K1.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/VideoToolbox.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/VideoToolbox-4FSJME6STI5SGS2E7PEZKOMUR.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "VideoToolbox"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/xpc.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/XPC-2WV6VOS2K8W5YQT734SDSWUIF.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/include\/xpc.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/XPC-AEOOQHMULLGTHEBYSCE0JMTXV.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "XPC"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/DarwinFoundation1.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_AvailabilityInternal-BUSE1CWM63XA3E1RO1LINVIZM.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/include\/DarwinFoundation1.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_AvailabilityInternal-1UYLSPQT76Z76U18DLOWF5ARW.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_AvailabilityInternal"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/clang\/21\/include\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_float-E5HLYXUTRHV0ZZB8S1EI5949H.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_float-BC6C0616PMSOTO5SE4OJMSG47.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_Builtin_float"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/clang\/21\/include\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_intrinsics-AATI5B5UARYM5TF3AIUCHIKXS.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_intrinsics-E1ZVYOES3JK5MO23PJRJGCSGP.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_Builtin_intrinsics"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/clang\/21\/include\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_inttypes-2OE38RNO155043A8GI2802UQF.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_inttypes-2881B29TRMUK1JMTQH2L8N3PV.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_Builtin_inttypes"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/clang\/21\/include\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_limits-DCZE0GS504G8UDHLR2O901SX8.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_limits-E3XUGA8TKPSW8RTHKFCVSISI8.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_Builtin_limits"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/clang\/21\/include\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_stdarg-N5S13GI3T3OJ2TKIKSRXNTJ0.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_stdarg-36ANDJFCD5WI3FBFVRFXWJ6NG.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_Builtin_stdarg"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/clang\/21\/include\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_stdatomic-8R8FM30TB9GRNB3BFEISIYSOF.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_stdatomic-2MF7ZWDTXV7OWH11C5FAH5VK8.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_Builtin_stdatomic"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/clang\/21\/include\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_stdbool-CN1FB9BP9C77SGVQ2WR39UAUG.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_stdbool-2GHB9S0J46R6343LNYRTCGF2K.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_Builtin_stdbool"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/clang\/21\/include\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_stddef-1SOOGHREVQKOM80QBFUI8DZ0Z.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_stddef-DW9ZKQRKPNG4H2NM4HICMWKMO.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_Builtin_stddef"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/clang\/21\/include\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_stdint-99XUA7KAM9U7SAZNQFO5DJDZI.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_stdint-4DBJBCIVBIT1QK27JR1D298SD.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_Builtin_stdint"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/clang\/21\/include\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_tgmath-56KUOVQ37MPVKXP6XBTC68E0.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_Builtin_tgmath-53OCWABHQSC3X26GD3CKQ7NUF.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_Builtin_tgmath"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/DarwinFoundation1.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_DarwinFoundation1-1DHGIVVDYCGEGUJXQMESXPEJ5.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/include\/DarwinFoundation1.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_DarwinFoundation1-3RPESMEIDTG2GZ8ZMYGATZKU.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_DarwinFoundation1"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/DarwinFoundation2.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_DarwinFoundation2-LOXCJUVKM5R5KS9MOKWNUT5X.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/include\/DarwinFoundation2.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_DarwinFoundation2-3ZW3LZ183L6UZ5988YSSZ4SZ1.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_DarwinFoundation2"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/DarwinFoundation3.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_DarwinFoundation3-6Z4RRY7DNJ6L6DKPN21MWOB0Z.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/include\/DarwinFoundation3.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_DarwinFoundation3-4NJ6X8DQ1RJVKDCBAK679MQZI.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_DarwinFoundation3"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/_LocationEssentials.framework\/Modules\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_LocationEssentials-AHYQLWDMFIFO0PHE72BBPRRAN.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/System\/Library\/Frameworks\/_LocationEssentials.framework\/Modules\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_LocationEssentials-AM49518FDURI3AQ443J7YEO0A.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_LocationEssentials"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/lib\/swift\/shims\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_SwiftConcurrencyShims-3WADL1WKXACV32LJMSCQ0YPFS.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/lib\/swift\/shims\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/_SwiftConcurrencyShims-C1YFWFAXC8XF3TJJKF9LN05LX.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "_SwiftConcurrencyShims"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/launch.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/launch-ELVV1CUEIBIZKIZVP7Q79O6WY.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/include\/launch.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/launch-5CKK62BTN8U7XBZOJCX5CPFB7.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "launch"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/libDER\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/libDER-D34RIDOBJA8VXRTXMW53UNRSL.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/include\/libDER\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/libDER-37BZAWISV5HUB5FQCUVNO1SV5.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "libDER"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/libkern.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/libkern-3N0P36M9EWT43G30ZSDCPMC6A.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/include\/libkern.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/libkern-80GYIY93ATT3PMMNTKUX2KX9X.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "libkern"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/os.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/os-DC4FK4G7U2XGHS3XTZ4PKMTRM.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/include\/os.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/os-5QLX3LITXVPZ5GXSAYVTGFUO3.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "os"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/os.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/os_object-4BTW6ET41DYCNRAX5K3EI6DHZ.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/include\/os.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/os_object-3ZGYLB9YRWFYYKLFE23IVLG9F.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "os_object"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/os.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/os_workgroup-DX2IO8SIKXZ0RKMAB6MGTKTTS.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/include\/os.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/os_workgroup-A2S14S2LH0L8S4UW284S55CX2.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "os_workgroup"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/clang\/21\/include\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/ptrauth-8FDVAVSHMEUNGBQF4OOCXM9B.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/ptrauth-D6GO20LR54HSQM6WMM8I785BA.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "ptrauth"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Toolchains\/XcodeDefault.xctoolchain\/usr\/lib\/clang\/21\/include\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/ptrcheck-6JAHBW1XF06MF9XUCA63VLHAE.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/usr\/lib\/clang\/21\/include\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/ptrcheck-1KAWTJLVFBPD25XZXPJCH5WYX.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "ptrcheck"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/simd\/module.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/simd-EWNOBK1OZKOPOLITMEU82M1EN.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/include\/simd\/module.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/simd-3L97LY8PSWU1KOVAPFWFOYP9F.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "simd"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/c_standard_library.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/string_h-60STNYST2UF73XM7MVDNJF1V1.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/include\/c_standard_library.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/string_h-6SD2MC6O416NGZMVGSCTLSDXL.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "string_h"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/DarwinFoundation2.modulemap",
-    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/sys_types-CDXA7DRCWWQ1V2GKAQM31GYT2.pcm",
+    "clangModuleMapPath" : "\/Library\/Developer\/CommandLineTools\/SDKs\/MacOSX27.2.sdk\/usr\/include\/DarwinFoundation2.modulemap",
+    "clangModulePath" : "\/Users\/macbookair\/Documents\/KULIAH\/NOTCHME\/.build\/out\/SDKExplicitPrecompiledModules\/sys_types-9XF0KJ279SB8P135KJND3ZIO6.pcm",
     "isBridgingHeaderDependency" : false,
     "isFramework" : false,
     "moduleName" : "sys_types"

@@ -12,9 +12,16 @@ struct SyncedLyricsView: View {
     var body: some View {
         TimelineView(.animation(minimumInterval: 0.05, paused: !isPlaying || !isSynced)) { context in
             let elapsed = isPlaying ? position + max(0, context.date.timeIntervalSince(observedAt)) : position
-            let active = isSynced
-                ? LyricsSyncEngine.activeIndex(lines: lines, elapsed: elapsed, timeOffset: timeOffset)
-                : (lines.isEmpty ? nil : min(1, lines.count - 1))
+            let active: Int? = {
+                if isSynced {
+                    if let idx = LyricsSyncEngine.activeIndex(lines: lines, elapsed: elapsed, timeOffset: timeOffset) {
+                        return idx
+                    }
+                    // Before the first timestamp, show the first lyric line instead of a blank view.
+                    return lines.isEmpty ? nil : 0
+                }
+                return lines.isEmpty ? nil : min(1, lines.count - 1)
+            }()
             VStack(spacing: compact ? 3 : 7) {
                 lyricText(at: active.map { $0 - 1 }, size: compact ? 9 : 10, opacity: 0.38)
                 lyricText(at: active, size: compact ? 13 : 14, opacity: 1)

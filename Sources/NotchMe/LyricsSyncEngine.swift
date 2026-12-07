@@ -4,7 +4,9 @@ enum LyricsSyncEngine {
     /// Returns the last line at or before elapsed + offset in O(log n).
     static func activeIndex(lines: [LyricLine], elapsed: TimeInterval, timeOffset: TimeInterval = 0) -> Int? {
         guard !lines.isEmpty else { return nil }
-        let target = max(0, elapsed + timeOffset)
+        // Clamp to the lyrics timeline bounds so an offset/position mismatch never hides lyrics.
+        let lastTime = lines.last?.time ?? 0
+        let target = min(max(0, elapsed + timeOffset), max(0, lastTime))
         var low = 0
         var high = lines.count
         while low < high {

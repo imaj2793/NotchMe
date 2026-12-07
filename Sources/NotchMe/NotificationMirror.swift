@@ -1,5 +1,6 @@
 import AppKit
 import ApplicationServices
+import CoreGraphics
 import Foundation
 
 struct MirroredNotification: Identifiable {
@@ -100,8 +101,10 @@ final class NotificationMirror {
         var appCandidates: [String] = []
         var bundleIDCandidate: String?
         var values: [String] = []
+        var preferredIcon: NSImage?
+        var fallbackIcon: NSImage?
         collectText(in: banner, title: &keyedTitle, message: &keyedMessage, appCandidates: &appCandidates,
-                    bundleID: &bundleIDCandidate, values: &values, depth: 0)
+                    bundleID: &bundleIDCandidate, values: &values, preferredIcon: &preferredIcon, fallbackIcon: &fallbackIcon, depth: 0)
 
         let title = (keyedTitle ?? values.first ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         let message = (keyedMessage ?? values.dropFirst().first ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
@@ -112,8 +115,9 @@ final class NotificationMirror {
         }
         let identity = resolveApplication(candidates: appCandidates, bundleIdentifier: bundleIDCandidate)
         let appName = identity.name
+        let icon = identity.icon ?? preferredIcon ?? fallbackIcon ?? NSImage(systemSymbolName: "app.fill", accessibilityDescription: appName)
         let signature = [appName, title, message].joined(separator: "\u{1f}")
-        return MirroredNotification(id: signature, appName: appName, appIcon: identity.icon, title: title.isEmpty ? appName : title,
+        return MirroredNotification(id: signature, appName: appName, appIcon: icon, title: title.isEmpty ? appName : title,
                                     message: message.isEmpty ? "Notifikasi baru" : message)
     }
 
@@ -152,42 +156,88 @@ final class NotificationMirror {
 
     private func resolveApplication(candidates: [String], bundleIdentifier: String?) -> (name: String, icon: NSImage?) {
         let apps = NSWorkspace.shared.runningApplications
-        let knownApps: [(name: String, bundleID: String, aliases: [String])] = [
-            ("WhatsApp", "net.whatsapp.WhatsApp", ["whatsapp"]),
-            ("Messages", "com.apple.MobileSMS", ["messages", "imessage"]),
-            ("Mail", "com.apple.mail", ["mail"]),
-            ("Telegram", "ru.keepcoder.Telegram", ["telegram"]),
-            ("Slack", "com.tinyspeck.slackmacgap", ["slack"]),
-            ("Discord", "com.hnc.Discord", ["discord"]),
-            ("Microsoft Teams", "com.microsoft.teams2", ["microsoft teams", "teams"]),
-            ("Google Chrome", "com.google.Chrome", ["google chrome", "chrome"]),
-            ("Safari", "com.apple.Safari", ["safari"]),
-            ("Calendar", "com.apple.iCal", ["calendar"]),
-            ("Reminders", "com.apple.reminders", ["reminders"]),
-            ("Notion", "notion.id", ["notion"]),
-            ("Spotify", "com.spotify.client", ["spotify"])
+        let knownApps: [(name: String, bundleIDs: [String], aliases: [String])] = [
+            ("WhatsApp", ["net.whatsapp.WhatsApp"], ["whatsapp"]),
+            ("Messages", ["com.apple.MobileSMS", "com.apple.iChat"], ["messages", "imessage", "pesan"]),
+            ("Mail", ["com.apple.mail"], ["mail"]),
+            ("Telegram", ["ru.keepcoder.Telegram", "org.telegram.desktop"], ["telegram"]),
+            ("Slack", ["com.tinyspeck.slackmacgap"], ["slack"]),
+            ("Discord", ["com.hnc.Discord"], ["discord"]),
+            ("Microsoft Teams", ["com.microsoft.teams2", "com.microsoft.teams"], ["microsoft teams", "teams"]),
+            ("Google Chrome", ["com.google.Chrome"], ["google chrome", "chrome"]),
+            ("Safari", ["com.apple.Safari"], ["safari"]),
+            ("Calendar", ["com.apple.iCal"], ["calendar", "kalender"]),
+            ("Reminders", ["com.apple.reminders"], ["reminders", "pengingat"]),
+            ("Notion", ["notion.id"], ["notion"]),
+            ("Spotify", ["com.spotify.client"], ["spotify"])
         ]
 
+        func iconForBundleIDs(_ bundleIDs: [String]) -> NSImage? {
+            for bundleID in bundleIDs {
+                if let running = apps.first(where: { $0.bundleIdentifier == bundleID }), let icon = running.icon {
+                    return icon
+                }
+                if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) {
+                    let icon = NSWorkspace.shared.icon(forFile: url.path)
+                    if icon.isValid { return icon }
+                }
+            }
+            return nil
+        }
+
+        func iconForAppName(_ name: String) -> NSImage? {
+            let key = normalize(name)
+            guard !key.isEmpty else { return nil }
+            if let running = apps.first(where: { normalize($0.localizedName ?? "") == key || normalize($0.localizedName ?? "").contains(key) || key.contains(normalize($0.localizedName ?? "")) }),
+               let icon = running.icon {
+                return icon
+            }
+            // Fallback: resolve common app names via bundle-id hints from running apps/known aliases only.
+            // (Avoid deprecated fullPath(forApplication:) on newer macOS.)
+            return nil
+        }
+
         if let bundleIdentifier, !bundleIdentifier.isEmpty {
-            let app = apps.first { $0.bundleIdentifier == bundleIdentifier }
-            let name = app?.localizedName ?? knownApps.first { $0.bundleID == bundleIdentifier }?.name
-            let icon = app?.icon ?? NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleIdentifier).map { NSWorkspace.shared.icon(forFile: $0.path) }
-            if let name { return (name, icon) }
+            if let known = knownApps.first(where: { $0.bundleIDs.contains(bundleIdentifier) }) {
+                let icon = iconForBundleIDs(known.bundleIDs) ?? iconForAppName(known.name)
+                return (known.name, icon ?? NSImage(systemSymbolName: "app.fill", accessibilityDescription: known.name))
+            }
+            let running = apps.first(where: { $0.bundleIdentifier == bundleIdentifier })
+            let name = running?.localizedName
+                ?? NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleIdentifier)?.deletingPathExtension().lastPathComponent
+            let icon = running?.icon ?? iconForBundleIDs([bundleIdentifier]) ?? (name.flatMap { iconForAppName($0) })
+            if let name, !name.isEmpty { return (name, icon) }
         }
 
         for candidate in candidates {
             let candidateKey = normalize(candidate)
             guard !candidateKey.isEmpty else { continue }
-            if let known = knownApps.first(where: { app in app.aliases.contains(where: { candidateKey == normalize($0) }) }) {
-                let app = apps.first { $0.bundleIdentifier == known.bundleID }
-                let icon = app?.icon ?? NSWorkspace.shared.urlForApplication(withBundleIdentifier: known.bundleID).map { NSWorkspace.shared.icon(forFile: $0.path) }
-                return (known.name, icon)
+
+            if let known = knownApps.first(where: { app in
+                app.aliases.contains(where: { candidateKey == normalize($0) || candidateKey.contains(normalize($0)) || normalize($0).contains(candidateKey) })
+                    || candidateKey == normalize(app.name)
+            }) {
+                let icon = iconForBundleIDs(known.bundleIDs) ?? iconForAppName(known.name) ?? iconForAppName(candidate)
+                return (known.name, icon ?? NSImage(systemSymbolName: "app.fill", accessibilityDescription: known.name))
             }
-            if let app = apps.first(where: { candidateKey == normalize($0.localizedName ?? "") }),
-               let name = app.localizedName {
-                return (name, app.icon)
+
+            if let app = apps.first(where: {
+                let nameKey = normalize($0.localizedName ?? "")
+                return !nameKey.isEmpty && (candidateKey == nameKey || candidateKey.contains(nameKey) || nameKey.contains(candidateKey))
+            }), let name = app.localizedName {
+                return (name, app.icon ?? iconForAppName(name))
+            }
+
+            if let icon = iconForAppName(candidate) {
+                return (candidate, icon)
             }
         }
+
+        // Last resort: if we saw a plausible source label, show it with a generic app icon.
+        if let source = candidates.first(where: { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) {
+            return (source, iconForAppName(source) ?? NSImage(systemSymbolName: "app.fill", accessibilityDescription: source))
+        }
+
         return ("Notifikasi", NSImage(systemSymbolName: "bell.badge.fill", accessibilityDescription: "Notifikasi"))
     }
 
@@ -203,12 +253,15 @@ final class NotificationMirror {
         appCandidates: inout [String],
         bundleID: inout String?,
         values: inout [String],
+        preferredIcon: inout NSImage?,
+        fallbackIcon: inout NSImage?,
         depth: Int
     ) {
         guard depth < 12 else { return }
         let identifier = stringAttribute(kAXIdentifierAttribute as CFString, from: element)?.lowercased() ?? ""
         let role = stringAttribute(kAXRoleAttribute as CFString, from: element) ?? ""
         let roleDescription = stringAttribute(kAXRoleDescriptionAttribute as CFString, from: element)?.lowercased() ?? ""
+        let subrole = stringAttribute(kAXSubroleAttribute as CFString, from: element)?.lowercased() ?? ""
         let candidates = [
             stringAttribute(kAXTitleAttribute as CFString, from: element),
             stringAttribute(kAXValueAttribute as CFString, from: element),
@@ -222,12 +275,29 @@ final class NotificationMirror {
         if (identifier.contains("bundle") || identifier.contains("applicationidentifier")), bundleID == nil {
             bundleID = (candidates + [identifier]).first(where: { $0.contains(".") && !$0.contains(" ") })
         }
-        if identifier.contains("app") || identifier.contains("source") || role == (kAXImageRole as String)
-            || roleDescription.contains("app icon") || roleDescription.contains("application icon") {
+        let looksLikeAppSource = identifier.contains("app") || identifier.contains("source") || identifier.contains("bundle")
+            || roleDescription.contains("app icon") || roleDescription.contains("application icon")
+            || subrole.contains("app")
+        if looksLikeAppSource || role == (kAXImageRole as String) {
             for candidate in candidates where !appCandidates.contains(candidate) { appCandidates.append(candidate) }
             if identifier.contains("."), !appCandidates.contains(identifier) { appCandidates.append(identifier) }
             if bundleID == nil, let dotted = (candidates + [identifier]).first(where: { $0.contains(".") && !$0.contains(" ") }) {
                 bundleID = dotted
+            }
+        }
+        if role == (kAXImageRole as String) {
+            let image = imageAttribute(from: element)
+            if let image {
+                let isLikelyAppIcon = looksLikeAppSource
+                    || roleDescription.contains("icon")
+                    || identifier.contains("icon")
+                let isLikelyAvatar = identifier.contains("avatar") || identifier.contains("contact") || identifier.contains("profile")
+                    || roleDescription.contains("avatar")
+                if isLikelyAppIcon && !isLikelyAvatar {
+                    if preferredIcon == nil { preferredIcon = image }
+                } else if fallbackIcon == nil {
+                    fallbackIcon = image
+                }
             }
         }
         if role == (kAXStaticTextRole as String) || role == (kAXTextFieldRole as String) {
@@ -237,8 +307,18 @@ final class NotificationMirror {
         guard let children = attribute(kAXChildrenAttribute as CFString, from: element) as? [AXUIElement] else { return }
         for child in children {
             collectText(in: child, title: &title, message: &message, appCandidates: &appCandidates,
-                        bundleID: &bundleID, values: &values, depth: depth + 1)
+                        bundleID: &bundleID, values: &values, preferredIcon: &preferredIcon, fallbackIcon: &fallbackIcon, depth: depth + 1)
         }
+    }
+
+    private func imageAttribute(from element: AXUIElement) -> NSImage? {
+        guard let value = attribute(kAXValueAttribute as CFString, from: element) else { return nil }
+        let typeID = CFGetTypeID(value)
+        if typeID == CGImage.typeID {
+            let cgImage = value as! CGImage
+            return NSImage(cgImage: cgImage, size: NSSize(width: cgImage.width, height: cgImage.height))
+        }
+        return (value as AnyObject) as? NSImage
     }
 
     private func stringAttribute(_ name: CFString, from element: AXUIElement) -> String? {

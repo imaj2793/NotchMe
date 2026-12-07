@@ -6,11 +6,15 @@ struct LyricsTrack: Hashable, Sendable {
     let album: String
     let duration: TimeInterval
 
+    init(title: String, artist: String, album: String, duration: TimeInterval) {
+        self.title = title
+        self.artist = artist
+        self.album = album
+        self.duration = duration
+    }
+
     init(snapshot: MediaSnapshot) {
-        title = snapshot.title
-        artist = snapshot.artist
-        album = snapshot.album
-        duration = snapshot.duration
+        self.init(title: snapshot.title, artist: snapshot.artist, album: snapshot.album, duration: snapshot.duration)
     }
 }
 
