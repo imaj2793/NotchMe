@@ -31,10 +31,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     @Published private(set) var isCompactBezel = true
     @Published private(set) var panelContentSize = NSSize(width: 190, height: 38)
     @Published private(set) var uiScale: CGFloat = 1
+    @Published private(set) var externalDropID = UUID()
+    @Published private(set) var externalDropPayload: TrayDropPayload?
+    @Published private(set) var isExternalDragTargeted = false
     private var panel: NotchMePanel?
     private var statusItem: NSStatusItem?
     private var toggleHotKey: GlobalHotKey?
     private var clickOutsideMonitor: Any?
+    private var globalDragMonitor: Any?
+    private var globalDragEndMonitor: Any?
     private var hoverWorkItem: DispatchWorkItem?
     private var collapseWorkItem: DispatchWorkItem?
     private var screenObserver: NSObjectProtocol?
@@ -94,7 +99,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         panel.level = .statusBar
         panel.becomesKeyOnlyIfNeeded = true
         panel.animationBehavior = .utilityWindow
-        panel.contentView = NSHostingView(rootView: NotchView(controller: self))
+        let hosting = NotchDropHostingView(rootView: NotchView(controller: self))
+        hosting.onDragEntered = { [weak self] in
+            self?.handleExternalDragEntered()
+        }
+        hosting.onDragExited = { [weak self] in
+            self?.handleExternalDragExited()
+        }
+        hosting.onPerformDrag = { [weak self] pasteboard in
+            self?.handleExternalDrop(pasteboard) ?? false
+        }
+        panel.contentView = hosting
         self.panel = panel
         positionPanel()
         panel.orderFrontRegardless()
@@ -131,6 +146,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
             }
         }
 
+        // The collapsed notch window sits exactly under the hardware cutout, so
+        // drag events from Finder often never reach it. Watch dragging globally
+        // and open the notch as soon as a drag approaches the top center.
+        globalDragMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDragged]) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.expandForApproachingDrag(at: NSEvent.mouseLocation)
+            }
+        }
+        globalDragEndMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseUp]) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.isExternalDragTargeted = false
+            }
+        }
+
         toggleHotKey = GlobalHotKey(
             keyCode: UInt32(kVK_ANSI_N),
             modifiers: UInt32(cmdKey | optionKey)
@@ -152,6 +181,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         if let clickOutsideMonitor {
             NSEvent.removeMonitor(clickOutsideMonitor)
             self.clickOutsideMonitor = nil
+        }
+        if let globalDragMonitor {
+            NSEvent.removeMonitor(globalDragMonitor)
+            self.globalDragMonitor = nil
+        }
+        if let globalDragEndMonitor {
+            NSEvent.removeMonitor(globalDragEndMonitor)
+            self.globalDragEndMonitor = nil
         }
         toggleHotKey = nil
     }
@@ -236,6 +273,70 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         collapseWorkItem = work
         let delay = UserDefaults.standard.double(forKey: "notchme.hoverDelayMs") / 1000
         DispatchQueue.main.asyncAfter(deadline: .now() + max(0.1, delay), execute: work)
+    }
+
+    func handleExternalDragEntered() {
+        isExternalDragTargeted = true
+        setExpanded(true)
+    }
+
+    private func expandForApproachingDrag(at point: NSPoint) {
+        guard !isExpanded else { return }
+        guard NSEvent.pressedMouseButtons != 0 else { return }
+        let screen = NSScreen.screens.first(where: { $0.frame.contains(point) })
+            ?? selectedScreen
+            ?? NSScreen.main
+        guard let screen else { return }
+        let frame = screen.frame
+        let detected = Self.notchGap(on: screen)
+        let centerX = detected?.midX ?? frame.midX
+        let hotWidth = max(320, (detected?.width ?? 200) + 160)
+        let hotZone = CGRect(
+            x: centerX - hotWidth / 2,
+            y: frame.maxY - 100,
+            width: hotWidth,
+            height: 100
+        )
+        guard hotZone.contains(point) else { return }
+        handleExternalDragEntered()
+        panel?.orderFrontRegardless()
+    }
+
+    func handleExternalDragExited() {
+        isExternalDragTargeted = false
+    }
+
+    func handleExternalDrop(_ pasteboard: NSPasteboard) -> Bool {
+        let payload = trayPayload(from: pasteboard)
+        guard payload.hasItems else { return false }
+        externalDropPayload = payload
+        externalDropID = UUID()
+        isExternalDragTargeted = false
+        setExpanded(true)
+        return true
+    }
+
+    private func trayPayload(from pasteboard: NSPasteboard) -> TrayDropPayload {
+        var payload = TrayDropPayload()
+        let objects = pasteboard.readObjects(forClasses: [NSURL.self], options: nil) ?? []
+        for object in objects {
+            guard let url = object as? URL else { continue }
+            if url.isFileURL {
+                payload.fileURLs.append(url.standardizedFileURL)
+            } else if let scheme = url.scheme?.lowercased(), (scheme == "http" || scheme == "https"), url.host != nil {
+                payload.links.append(url)
+            }
+        }
+        // Only fall back to plain text when the drag didn't already provide URLs,
+        // otherwise a file URL would also be inserted as a text item.
+        if payload.fileURLs.isEmpty && payload.links.isEmpty {
+            let strings = pasteboard.readObjects(forClasses: [NSString.self], options: nil) ?? []
+            for object in strings {
+                guard let text = object as? String else { continue }
+                payload.texts.append(text)
+            }
+        }
+        return payload
     }
 
     @objc private func showNook() {
@@ -488,6 +589,19 @@ struct NotchView: View {
                 section = .tray
                 controller.setExpanded(true)
             }
+        }
+        .onChange(of: controller.isExternalDragTargeted) { targeted in
+            isDropTargeted = targeted
+            if targeted {
+                section = .tray
+                controller.setExpanded(true)
+            }
+        }
+        .onChange(of: controller.externalDropID) { _ in
+            guard let payload = controller.externalDropPayload else { return }
+            tray.receive(payload)
+            section = .tray
+            controller.setExpanded(true)
         }
         .onDrop(of: [UTType.fileURL.identifier, UTType.url.identifier, UTType.utf8PlainText.identifier], isTargeted: $isDropTargeted) { providers in
             guard !providers.isEmpty else { return false }
@@ -2269,6 +2383,16 @@ private final class MediaManager: ObservableObject {
     }
 }
 
+struct TrayDropPayload: Sendable {
+    var fileURLs: [URL] = []
+    var links: [URL] = []
+    var texts: [String] = []
+
+    var hasItems: Bool {
+        !fileURLs.isEmpty || !links.isEmpty || !texts.isEmpty
+    }
+}
+
 private struct TrayItemRecord: Codable, Identifiable {
     let id: UUID
     let name: String
@@ -2319,29 +2443,43 @@ private final class TrayManager: NSObject, ObservableObject, @preconcurrency QLP
         previewItems[index]
     }
 
+    func receive(_ payload: TrayDropPayload) {
+        for url in payload.fileURLs { store(url) }
+        for link in payload.links { store(link: link) }
+        for text in payload.texts { store(text: text) }
+    }
+
     func receive(_ providers: [NSItemProvider]) {
         for provider in providers {
             if provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) {
-                provider.loadItem(forTypeIdentifier: UTType.fileURL.identifier, options: nil) { [weak self] item, _ in
-                let url: URL?
-                if let value = item as? URL {
-                    url = value
-                } else if let value = item as? NSURL {
-                    url = value as URL
-                } else if let data = item as? Data {
-                    url = URL(dataRepresentation: data, relativeTo: nil)
-                } else {
-                    url = nil
+                // Prefer in-place file representation; it's the most reliable way to get
+                // a file URL from Finder drags.
+                _ = provider.loadInPlaceFileRepresentation(forTypeIdentifier: UTType.fileURL.identifier) { [weak self] url, _, _ in
+                    guard let url = url?.standardizedFileURL else { return }
+                    Task { @MainActor [weak self] in self?.store(url) }
                 }
-                guard let url, url.isFileURL else { return }
-                Task { @MainActor [weak self] in self?.store(url) }
+            } else if provider.canLoadObject(ofClass: URL.self) {
+                _ = provider.loadObject(ofClass: URL.self) { [weak self] object, _ in
+                    guard let url = object else { return }
+                    Task { @MainActor [weak self] in
+                        if url.isFileURL {
+                            self?.store(url.standardizedFileURL)
+                        } else if Self.isSafeWebURL(url) {
+                            self?.store(link: url)
+                        }
+                    }
                 }
             } else if provider.hasItemConformingToTypeIdentifier(UTType.url.identifier) {
                 provider.loadItem(forTypeIdentifier: UTType.url.identifier, options: nil) { [weak self] item, _ in
-                    let url = (item as? URL) ?? (item as? NSURL).map { $0 as URL }
-                        ?? (item as? Data).flatMap { URL(dataRepresentation: $0, relativeTo: nil) }
-                    guard let url, Self.isSafeWebURL(url) else { return }
-                    Task { @MainActor [weak self] in self?.store(link: url) }
+                    let url = Self.extractURL(from: item)
+                    guard let url else { return }
+                    Task { @MainActor [weak self] in
+                        if url.isFileURL {
+                            self?.store(url.standardizedFileURL)
+                        } else if Self.isSafeWebURL(url) {
+                            self?.store(link: url)
+                        }
+                    }
                 }
             } else if provider.hasItemConformingToTypeIdentifier(UTType.utf8PlainText.identifier) {
                 provider.loadItem(forTypeIdentifier: UTType.utf8PlainText.identifier, options: nil) { [weak self] item, _ in
@@ -2351,6 +2489,17 @@ private final class TrayManager: NSObject, ObservableObject, @preconcurrency QLP
                 }
             }
         }
+    }
+
+    private nonisolated static func extractURL(from item: NSSecureCoding?) -> URL? {
+        if let value = item as? URL { return value }
+        if let value = item as? NSURL { return value as URL }
+        if let data = item as? Data {
+            return URL(dataRepresentation: data, relativeTo: nil)
+                ?? String(data: data, encoding: .utf8).flatMap { URL(string: $0.trimmingCharacters(in: .whitespacesAndNewlines)) }
+        }
+        if let string = item as? String { return URL(string: string.trimmingCharacters(in: .whitespacesAndNewlines)) }
+        return nil
     }
 
     func remove(_ item: TrayItemRecord) {
@@ -2368,12 +2517,19 @@ private final class TrayManager: NSObject, ObservableObject, @preconcurrency QLP
     private func store(_ source: URL) {
         let manager = FileManager.default
         let folder = shelfStorageDirectory
+        let standardized = source.standardizedFileURL
+        let didAccess = standardized.startAccessingSecurityScopedResource()
+        defer { if didAccess { standardized.stopAccessingSecurityScopedResource() } }
         do {
             try manager.createDirectory(at: folder, withIntermediateDirectories: true)
-            let destination = folder.appendingPathComponent("\(UUID().uuidString)-\(source.lastPathComponent)")
-            try manager.copyItem(at: source, to: destination)
-            items.insert(TrayItemRecord(id: UUID(), name: source.lastPathComponent, path: destination.path, kind: "file", payload: nil), at: 0)
-            persist()
+            let destination = folder.appendingPathComponent("\(UUID().uuidString)-\(standardized.lastPathComponent)")
+            try manager.copyItem(at: standardized, to: destination)
+            // Update UI/state on main actor.
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.items.insert(TrayItemRecord(id: UUID(), name: standardized.lastPathComponent, path: destination.path, kind: "file", payload: nil), at: 0)
+                self.persist()
+            }
         } catch {
             // A failed copy leaves the shelf unchanged; the original file stays untouched.
         }
