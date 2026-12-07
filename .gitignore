@@ -1,0 +1,20 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# SwiftPM / Xcode
+.build/
+.swiftpm/xcode/package.xcworkspace/xcuserdata/
+.swiftpm/xcode/xcuserdata/
+*.xcuserstate
+xcuserdata/
+
+# Build outputs / local packaging artifacts
+build/
+DerivedData/
+*.dmg
+
+# Swift
+*.swiftmodule
+*.swiftsourceinfo

@@ -23,6 +23,7 @@ rm -rf "$APP_DIR"
 mkdir -p "$CONTENTS_DIR/MacOS" "$CONTENTS_DIR/Resources"
 /usr/bin/lipo -create "$ARM_BINARY" "$INTEL_BINARY" -output "$CONTENTS_DIR/MacOS/NotchMe"
 cp Packaging/Info.plist "$CONTENTS_DIR/Info.plist"
+cp Packaging/AppIcon.icns "$CONTENTS_DIR/Resources/AppIcon.icns"
 
 # Bind the bundle metadata and a stable bundle identifier into the final
 # universal app signature. Without this, macOS can show Accessibility enabled

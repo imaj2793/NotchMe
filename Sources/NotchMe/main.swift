@@ -482,6 +482,13 @@ struct NotchView: View {
                 Task { await camera.start() }
             }
         }
+        .onChange(of: isDropTargeted) { targeted in
+            // Auto-open Tray as soon as a dragged item hovers the notch area.
+            if targeted {
+                section = .tray
+                controller.setExpanded(true)
+            }
+        }
         .onDrop(of: [UTType.fileURL.identifier, UTType.url.identifier, UTType.utf8PlainText.identifier], isTargeted: $isDropTargeted) { providers in
             guard !providers.isEmpty else { return false }
             tray.receive(providers)
@@ -1295,10 +1302,21 @@ struct NotchView: View {
             HStack(spacing: 7) {
                 Image(systemName: isDropTargeted ? "tray.and.arrow.down.fill" : "tray.and.arrow.down")
                     .foregroundStyle(isDropTargeted ? .cyan : .white.opacity(0.55))
-                Text(isDropTargeted ? "Lepaskan file untuk menyimpannya" : "Drop beberapa file di notch untuk menaruhnya di shelf")
+                Text(isDropTargeted ? "Lepaskan file untuk menyimpannya" : "Drop file ke shelf, lalu AirDrop langsung dari notch")
                     .font(.system(size: 10, weight: .medium))
                     .foregroundStyle(.white.opacity(0.54))
                 Spacer()
+                if tray.items.contains(where: \.isFile) {
+                    Button {
+                        tray.airDropAllFiles()
+                    } label: {
+                        Label("AirDrop", systemImage: "dot.radiowaves.left.and.right")
+                            .font(.system(size: 9, weight: .semibold))
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.cyan)
+                    .help("AirDrop semua file di tray")
+                }
                 if !tray.items.isEmpty {
                     Button("Clear") { tray.clear() }
                         .font(.system(size: 9, weight: .semibold))
@@ -1326,6 +1344,10 @@ struct NotchView: View {
                                 if item.isFile {
                                     Button { tray.preview(URL(fileURLWithPath: item.path)) } label: { Image(systemName: "eye") }
                                         .buttonStyle(.plain)
+                                        .help("Quick Look")
+                                    Button { tray.airDrop(item) } label: { Image(systemName: "dot.radiowaves.left.and.right") }
+                                        .buttonStyle(.plain)
+                                        .help("AirDrop")
                                 } else {
                                     Button { tray.activate(item) } label: {
                                         Image(systemName: item.kind == "link" ? "arrow.up.right" : "doc.on.doc")
@@ -1908,10 +1930,15 @@ struct NotchView: View {
                                     }
                                     .help("Quick Look")
                                     .buttonStyle(.plain)
+                                    Button { tray.airDrop(item) } label: {
+                                        Image(systemName: "dot.radiowaves.left.and.right")
+                                    }
+                                    .help("AirDrop")
+                                    .buttonStyle(.plain)
                                     ShareLink(item: url) {
                                         Image(systemName: "square.and.arrow.up")
                                     }
-                                    .help("Bagikan atau AirDrop")
+                                    .help("Bagikan / AirDrop")
                                 } else {
                                     Button { tray.activate(item) } label: {
                                         Image(systemName: item.kind == "link" ? "arrow.up.right" : "doc.on.doc")
@@ -1932,6 +1959,7 @@ struct NotchView: View {
                                 if item.isFile {
                                     let url = URL(fileURLWithPath: item.path)
                                     Button("Quick Look") { tray.preview(url) }
+                                    Button("AirDrop") { tray.airDrop(item) }
                                     ShareLink(item: url) { Label("Bagikan / AirDrop", systemImage: "square.and.arrow.up") }
                                 } else {
                                     Button(item.kind == "link" ? "Buka tautan" : "Salin teks") { tray.activate(item) }
@@ -2382,6 +2410,30 @@ private final class TrayManager: NSObject, ObservableObject, @preconcurrency QLP
         default:
             break
         }
+    }
+
+    func airDrop(_ urls: [URL]) {
+        let files = urls.filter { $0.isFileURL && FileManager.default.fileExists(atPath: $0.path) }
+        guard !files.isEmpty else { return }
+        if let service = NSSharingService(named: .sendViaAirDrop) {
+            service.perform(withItems: files)
+            return
+        }
+        // Fallback: open sharing picker if AirDrop service is unavailable.
+        let picker = NSSharingServicePicker(items: files)
+        if let view = NSApp.keyWindow?.contentView ?? NSApp.windows.first?.contentView {
+            let rect = NSRect(x: view.bounds.midX, y: view.bounds.midY, width: 1, height: 1)
+            picker.show(relativeTo: rect, of: view, preferredEdge: .minY)
+        }
+    }
+
+    func airDrop(_ item: TrayItemRecord) {
+        guard item.isFile else { return }
+        airDrop([URL(fileURLWithPath: item.path)])
+    }
+
+    func airDropAllFiles() {
+        airDrop(items.filter(\.isFile).map { URL(fileURLWithPath: $0.path) })
     }
 
     private func insert(name: String, kind: String, payload: String) {
