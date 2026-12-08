@@ -41,6 +41,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     @Published private(set) var externalDropPayload: TrayDropPayload?
     @Published private(set) var isExternalDragTargeted = false
     private var panel: NotchMePanel?
+    private var settingsWindow: NSWindow?
     private var statusItem: NSStatusItem?
     private var toggleHotKey: GlobalHotKey?
     private var clickOutsideMonitor: Any?
@@ -366,7 +367,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     }
 
     func openSettings() {
-        NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
+        let window: NSWindow
+        if let settingsWindow {
+            window = settingsWindow
+        } else {
+            window = NSWindow(
+                contentRect: NSRect(x: 0, y: 0, width: 532, height: 412),
+                styleMask: [.titled, .closable, .miniaturizable],
+                backing: .buffered,
+                defer: false
+            )
+            window.title = "Pengaturan NotchMe"
+            window.contentViewController = NSHostingController(rootView: SettingsView())
+            window.isReleasedWhenClosed = false
+            window.center()
+            settingsWindow = window
+        }
+
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
     }
 
     private func positionPanel(animateFrame: Bool = false) {
