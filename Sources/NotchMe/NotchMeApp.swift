@@ -372,14 +372,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
             window = settingsWindow
         } else {
             window = NSWindow(
-                contentRect: NSRect(x: 0, y: 0, width: 532, height: 412),
-                styleMask: [.titled, .closable, .miniaturizable],
+                contentRect: NSRect(x: 0, y: 0, width: 820, height: 560),
+                styleMask: [.titled, .closable, .miniaturizable, .resizable],
                 backing: .buffered,
                 defer: false
             )
             window.title = "Pengaturan NotchMe"
             window.contentViewController = NSHostingController(rootView: SettingsView())
             window.isReleasedWhenClosed = false
+            window.minSize = NSSize(width: 680, height: 460)
             window.center()
             settingsWindow = window
         }
@@ -2841,6 +2842,39 @@ private final class CalendarManager: ObservableObject {
     }
 }
 
+private enum SettingsSection: String, CaseIterable, Identifiable {
+    case general
+    case position
+    case modules
+    case appearance
+    case notifications
+    case about
+
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .general: "General"
+        case .position: "Posisi"
+        case .modules: "Modules"
+        case .appearance: "Appearance"
+        case .notifications: "Notifications"
+        case .about: "About"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .general: "slider.horizontal.3"
+        case .position: "move.3d"
+        case .modules: "square.grid.2x2"
+        case .appearance: "circle.lefthalf.filled"
+        case .notifications: "bell.badge"
+        case .about: "info.circle"
+        }
+    }
+}
+
 private struct SettingsView: View {
     @AppStorage("notchme.displayName") private var displayName = "Automatic"
     @AppStorage("notchme.hoverDelayMs") private var hoverDelayMs = 200
@@ -2860,6 +2894,7 @@ private struct SettingsView: View {
     @AppStorage("notchme.position.island.horizontal") private var islandHorizontalOffset = 0.0
     @AppStorage("notchme.position.island.vertical") private var islandVerticalOffset = 0.0
     @AppStorage("notchme.position.island.scale") private var islandPanelScale = 1.0
+    @State private var selectedSection: SettingsSection? = .general
     @State private var positionMode = "bezel"
     @State private var launchAtLoginEnabled = false
     @State private var loginError: String?
@@ -2870,22 +2905,28 @@ private struct SettingsView: View {
     }
 
     var body: some View {
-        TabView {
-            generalSettings
-                .tabItem { Label("General", systemImage: "slider.horizontal.3") }
-            positionSettings
-                .tabItem { Label("Posisi", systemImage: "move.3d") }
-            moduleSettings
-                .tabItem { Label("Modules", systemImage: "square.grid.2x2") }
-            appearanceSettings
-                .tabItem { Label("Appearance", systemImage: "circle.lefthalf.filled") }
-            notificationSettings
-                .tabItem { Label("Notifications", systemImage: "bell.badge") }
-            aboutSettings
-                .tabItem { Label("About", systemImage: "info.circle") }
+        NavigationSplitView {
+            List(SettingsSection.allCases, selection: $selectedSection) { section in
+                Label(section.title, systemImage: section.symbol)
+                    .tag(section)
+            }
+            .listStyle(.sidebar)
+            .navigationSplitViewColumnWidth(min: 155, ideal: 180, max: 220)
+        } detail: {
+            Group {
+                switch selectedSection ?? .general {
+                case .general: generalSettings
+                case .position: positionSettings
+                case .modules: moduleSettings
+                case .appearance: appearanceSettings
+                case .notifications: notificationSettings
+                case .about: aboutSettings
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .navigationTitle((selectedSection ?? .general).title)
         }
-        .frame(width: 500, height: 380)
-        .padding(16)
+        .frame(minWidth: 680, minHeight: 460)
         .onAppear {
             launchAtLoginEnabled = SMAppService.mainApp.status == .enabled
             notificationAccessGranted = NotificationMirror().hasAccessibilityAccess
