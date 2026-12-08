@@ -79,15 +79,8 @@ final class AudioTapMonitor: ObservableObject {
 
         let ring = sampleRing
         var createdIOProc: AudioDeviceIOProcID?
-        let ioStatus = AudioDeviceCreateIOProcIDWithBlock(&createdIOProc, aggregateID, nil) { _, inputData, _, _, _ in
-            let buffers = UnsafeMutableAudioBufferListPointer(UnsafeMutablePointer(mutating: inputData))
-            for buffer in buffers {
-                guard let rawData = buffer.mData else { continue }
-                let floatCount = Int(buffer.mDataByteSize) / MemoryLayout<Float>.size
-                guard floatCount > 0 else { continue }
-                ring.append(UnsafeBufferPointer(start: rawData.assumingMemoryBound(to: Float.self), count: floatCount))
-            }
-        }
+        let ioBlock = Self.makeAudioIOBlock(ring: ring)
+        let ioStatus = AudioDeviceCreateIOProcIDWithBlock(&createdIOProc, aggregateID, nil, ioBlock)
         guard ioStatus == noErr, let createdIOProc else {
             stop()
             return
@@ -127,6 +120,18 @@ final class AudioTapMonitor: ObservableObject {
         sampleRing.clear()
         smoothedLevels = Array(repeating: 0.0, count: Self.bandCount)
         levels = smoothedLevels
+    }
+
+    nonisolated private static func makeAudioIOBlock(ring: AudioSampleRing) -> AudioDeviceIOBlock {
+        { _, inputData, _, _, _ in
+            let buffers = UnsafeMutableAudioBufferListPointer(UnsafeMutablePointer(mutating: inputData))
+            for buffer in buffers {
+                guard let rawData = buffer.mData else { continue }
+                let floatCount = Int(buffer.mDataByteSize) / MemoryLayout<Float>.size
+                guard floatCount > 0 else { continue }
+                ring.append(UnsafeBufferPointer(start: rawData.assumingMemoryBound(to: Float.self), count: floatCount))
+            }
+        }
     }
 
     private func updateLevels() {
