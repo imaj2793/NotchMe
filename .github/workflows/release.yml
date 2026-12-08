@@ -1,0 +1,48 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Build and package DMG
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          VERSION="${GITHUB_REF_NAME#v}"
+          APP_PATH="$GITHUB_WORKSPACE/build/NotchMe.app"
+
+          ./Scripts/package-app.sh
+          /usr/libexec/PlistBuddy \
+            -c "Set :CFBundleShortVersionString $VERSION" \
+            "$APP_PATH/Contents/Info.plist"
+          /usr/libexec/PlistBuddy \
+            -c "Set :CFBundleVersion $VERSION" \
+            "$APP_PATH/Contents/Info.plist"
+          codesign --force \
+            --deep \
+            --sign - \
+            --identifier dev.notchme.app \
+            "$APP_PATH"
+
+          ./Scripts/make-dmg.sh
+          DMG_PATH="$GITHUB_WORKSPACE/build/NotchMe-v${VERSION}.dmg"
+          mv "$GITHUB_WORKSPACE/build/NotchMe-Installer.dmg" "$DMG_PATH"
+          shasum -a 256 "$DMG_PATH" > "$DMG_PATH.sha256"
+
+          gh release create "$GITHUB_REF_NAME" \
+            "$DMG_PATH" \
+            "$DMG_PATH.sha256" \
+            --generate-notes

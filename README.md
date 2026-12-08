@@ -23,6 +23,26 @@ NotchMe is a free, open-source macOS notch companion. Its notch shape, display g
 
 Open `Package.swift` in Xcode, or run `swift run NotchMe` with Swift Package Manager. To assemble a basic `.app` bundle after building, run `Scripts/package-app.sh`.
 
+## Release DMG
+
+Pushing a version tag such as `v0.1.0` starts the GitHub Actions release workflow. It builds a universal app and publishes a versioned DMG and SHA-256 checksum to GitHub Releases. No Apple Developer certificate or GitHub secrets are required. The app is ad-hoc signed, not notarized, so macOS may require confirmation the first time it is opened.
+
+Push a tag to create a release:
+
+```sh
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+Download the DMG from the GitHub Releases page. To create and share a DMG locally instead, run:
+
+```sh
+./Scripts/package-app.sh
+./Scripts/make-dmg.sh
+```
+
+The local installer is created at `build/NotchMe-Installer.dmg`. If macOS blocks the app on first launch, control-click `NotchMe.app`, choose **Open**, then confirm.
+
 ## Feature roadmap
 
 1. Browser media players and improved cover-art support for Spotify.
