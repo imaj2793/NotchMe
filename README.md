@@ -16,10 +16,12 @@ NotchMe is currently not notarized, so macOS may show a security warning on firs
 Install the Cask from this repository's tap:
 
 ```sh
-brew tap imaj2793/notchme https://github.com/imaj2793/NotchMe.git
+brew tap --custom-remote imaj2793/notchme https://github.com/imaj2793/NotchMe.git
 brew trust --cask imaj2793/notchme/notchme
 brew install --cask imaj2793/notchme/notchme
 ```
+
+Wait for the tap command to finish successfully before trusting or installing the Cask. Keep the custom repository URL; the default `homebrew-notchme` repository does not exist.
 
 New tagged releases update the Cask version and checksum automatically. To upgrade:
 
