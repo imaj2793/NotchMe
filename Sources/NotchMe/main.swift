@@ -2,11 +2,17 @@ import AppKit
 import ApplicationServices
 import Carbon.HIToolbox
 import SwiftUI
+import QuartzCore
 import QuickLookUI
 import UniformTypeIdentifiers
 @preconcurrency import AVFoundation
 import EventKit
 import ServiceManagement
+
+private enum PanelMotion {
+    static let duration = 0.32
+    static let animation = Animation.easeOut(duration: duration)
+}
 
 @main
 struct NotchMeApp: App {
@@ -197,9 +203,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         hoverWorkItem?.cancel()
         collapseWorkItem?.cancel()
         guard isExpanded != expanded else { return }
-        isExpanded = expanded
+        withAnimation(PanelMotion.animation) {
+            isExpanded = expanded
+        }
         if !expanded { isPinned = false }
-        positionPanel()
+        positionPanel(animateFrame: true)
     }
 
     func setCompactBezel(_ compact: Bool) {
@@ -269,7 +277,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     func pointerExited() {
         hoverWorkItem?.cancel()
         guard isExpanded, !isPinned else { return }
-        let work = DispatchWorkItem { [weak self] in self?.setExpanded(false) }
+        let work = DispatchWorkItem { [weak self] in
+            guard let self, self.isExpanded, !self.isPinned,
+                  let panel = self.panel,
+                  !panel.frame.contains(NSEvent.mouseLocation) else { return }
+            self.setExpanded(false)
+        }
         collapseWorkItem = work
         let delay = UserDefaults.standard.double(forKey: "notchme.hoverDelayMs") / 1000
         DispatchQueue.main.asyncAfter(deadline: .now() + max(0.1, delay), execute: work)
@@ -356,7 +369,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
     }
 
-    private func positionPanel() {
+    private func positionPanel(animateFrame: Bool = false) {
         guard let panel else { return }
         let screens = NSScreen.screens
         let screenWithNotch = screens.first(where: { Self.notchGap(on: $0) != nil })
@@ -413,7 +426,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
             x: centerX - size.width / 2 + horizontalOffset,
             y: screenFrame.maxY - size.height - topGap - verticalOffset
         )
-        panel.setFrame(NSRect(origin: origin, size: size), display: true, animate: isExpanded)
+        let frame = NSRect(origin: origin, size: size)
+        if animateFrame {
+            NSAnimationContext.runAnimationGroup { context in
+                context.duration = PanelMotion.duration
+                context.timingFunction = CAMediaTimingFunction(name: .easeOut)
+                panel.animator().setFrame(frame, display: true)
+            }
+        } else {
+            panel.setFrame(frame, display: true)
+        }
     }
 
     private static func notchGap(on screen: NSScreen) -> NSRect? {
@@ -516,7 +538,6 @@ struct NotchView: View {
         .ignoresSafeArea(.container, edges: .top)
         .frame(width: controller.panelContentSize.width, height: controller.panelContentSize.height, alignment: .top)
         .scaleEffect(controller.uiScale, anchor: .top)
-        .animation(.spring(response: 0.3, dampingFraction: 0.82), value: controller.isExpanded)
         .onHover { inside in
             if inside { controller.pointerEntered() }
             else { controller.pointerExited() }
