@@ -76,6 +76,16 @@
     "swift-dependencies" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/MediaObserver.swiftdeps",
     "swiftmodule" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/MediaObserver~partial.swiftmodule"
   },
+  "/Users/macbookair/Documents/KULIAH/NOTCHME/Sources/NotchMe/NotchMeApp.swift" : {
+    "const-values" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/NotchMeApp.swiftconstvalues",
+    "dependencies" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/NotchMeApp.d",
+    "diagnostics" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/NotchMeApp.dia",
+    "index-unit-output-path" : "/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/NotchMeApp.o",
+    "llvm-bc" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/NotchMeApp.bc",
+    "object" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/NotchMeApp.o",
+    "swift-dependencies" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/NotchMeApp.swiftdeps",
+    "swiftmodule" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/NotchMeApp~partial.swiftmodule"
+  },
   "/Users/macbookair/Documents/KULIAH/NOTCHME/Sources/NotchMe/NotchMeGeometry.swift" : {
     "const-values" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/NotchMeGeometry.swiftconstvalues",
     "dependencies" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/NotchMeGeometry.d",
@@ -125,15 +135,5 @@
     "object" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/SyncedLyricsView.o",
     "swift-dependencies" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/SyncedLyricsView.swiftdeps",
     "swiftmodule" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/SyncedLyricsView~partial.swiftmodule"
-  },
-  "/Users/macbookair/Documents/KULIAH/NOTCHME/Sources/NotchMe/main.swift" : {
-    "const-values" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/main.swiftconstvalues",
-    "dependencies" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/main.d",
-    "diagnostics" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/main.dia",
-    "index-unit-output-path" : "/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/main.o",
-    "llvm-bc" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/main.bc",
-    "object" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/main.o",
-    "swift-dependencies" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/main.swiftdeps",
-    "swiftmodule" : "/Users/macbookair/Documents/KULIAH/NOTCHME/.build/out/Intermediates.noindex/NotchMe.build/Debug/NotchMe-p.build/Objects-normal/arm64/main~partial.swiftmodule"
   }
 }

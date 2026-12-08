@@ -2,6 +2,15 @@
 
 NotchMe is a free, open-source macOS notch companion. Its notch shape, display geometry, and panel frame handling.
 
+## Install
+
+1. Download the latest `NotchMe-v*.dmg` from [GitHub Releases](https://github.com/imaj2793/NotchMe/releases/latest).
+2. Open the DMG and drag `NotchMe.app` to the `Applications` shortcut.
+3. Eject the DMG, then open NotchMe from Applications. It appears as a menu bar app.
+4. If macOS blocks the first launch, Control-click `NotchMe.app`, choose **Open**, then confirm.
+
+NotchMe is currently not notarized, so macOS may show a security warning on first launch. Only open DMGs downloaded from the official releases page.
+
 ## Included so far
 
 - SwiftUI and AppKit non-activating panel at `.statusBar` level.
@@ -41,7 +50,7 @@ Download the DMG from the GitHub Releases page. To create and share a DMG locall
 ./Scripts/make-dmg.sh
 ```
 
-The local installer is created at `build/NotchMe-Installer.dmg`. If macOS blocks the app on first launch, control-click `NotchMe.app`, choose **Open**, then confirm.
+The local installer is created at `build/NotchMe-Installer.dmg`.
 
 ## Feature roadmap
 

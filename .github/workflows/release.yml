@@ -42,7 +42,19 @@ jobs:
           mv "$GITHUB_WORKSPACE/build/NotchMe-Installer.dmg" "$DMG_PATH"
           shasum -a 256 "$DMG_PATH" > "$DMG_PATH.sha256"
 
+          NOTES=$(cat <<EOF
+          ## Install
+
+          1. Download \`NotchMe-v${VERSION}.dmg\` from the assets below.
+          2. Open the DMG and drag \`NotchMe.app\` to Applications.
+          3. If macOS blocks the first launch, Control-click the app, choose Open, then confirm.
+
+          This app is not notarized. Only open DMGs from the official NotchMe releases page.
+          EOF
+          )
+
           gh release create "$GITHUB_REF_NAME" \
+            --title "NotchMe v${VERSION}" \
             "$DMG_PATH" \
             "$DMG_PATH.sha256" \
-            --generate-notes
+            --notes "$NOTES"
