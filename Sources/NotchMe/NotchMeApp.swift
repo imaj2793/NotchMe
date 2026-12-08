@@ -491,6 +491,30 @@ private enum NookSection: String, CaseIterable, Identifiable {
     }
 }
 
+private struct AirDropMark: View {
+    var body: some View {
+        ZStack {
+            Circle()
+                .fill(Color(red: 0.20, green: 0.57, blue: 0.98))
+            Circle()
+                .strokeBorder(.white, lineWidth: 1)
+                .padding(3.2)
+                .mask {
+                    VStack(spacing: 0) {
+                        Color.clear
+                            .frame(height: 8)
+                        Rectangle()
+                            .fill(.black)
+                    }
+                }
+            Image(systemName: "person.fill")
+                .font(.system(size: 5.5, weight: .bold))
+                .foregroundStyle(.white)
+                .offset(y: 2)
+        }
+    }
+}
+
 struct NotchView: View {
     @ObservedObject var controller: AppDelegate
     @StateObject private var media = MediaManager()
@@ -1751,8 +1775,12 @@ struct NotchView: View {
                     Button {
                         tray.airDropAllFiles()
                     } label: {
-                        Label("AirDrop", systemImage: "dot.radiowaves.left.and.right")
-                            .font(.system(size: 9, weight: .semibold))
+                        HStack(spacing: 4) {
+                            AirDropMark()
+                                .frame(width: 12, height: 12)
+                            Text("AirDrop")
+                        }
+                        .font(.system(size: 9, weight: .semibold))
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(.cyan)
@@ -1786,7 +1814,10 @@ struct NotchView: View {
                                     Button { tray.preview(URL(fileURLWithPath: item.path)) } label: { Image(systemName: "eye") }
                                         .buttonStyle(.plain)
                                         .help("Quick Look")
-                                    Button { tray.airDrop(item) } label: { Image(systemName: "dot.radiowaves.left.and.right") }
+                                    Button { tray.airDrop(item) } label: {
+                                        AirDropMark()
+                                            .frame(width: 14, height: 14)
+                                    }
                                         .buttonStyle(.plain)
                                         .help("AirDrop")
                                 } else {
@@ -2403,7 +2434,8 @@ struct NotchView: View {
                                     .help("Quick Look")
                                     .buttonStyle(.plain)
                                     Button { tray.airDrop(item) } label: {
-                                        Image(systemName: "dot.radiowaves.left.and.right")
+                                        AirDropMark()
+                                            .frame(width: 15, height: 15)
                                     }
                                     .help("AirDrop")
                                     .buttonStyle(.plain)

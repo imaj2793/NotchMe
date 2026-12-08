@@ -1,19 +1,91 @@
 # NotchMe
 
-NotchMe is a free, open-source macOS notch companion. Its notch shape, display geometry, and panel frame handling.
+<p align="center">
+  <img src="./NotchMe.svg" alt="NotchMe icon" width="96">
+</p>
 
-## Install
+<h1 align="center">Make the Mac notch useful.</h1>
 
-1. Download the latest `NotchMe-v*.dmg` from [GitHub Releases](https://github.com/imaj2793/NotchMe/releases/latest).
-2. Open the DMG and drag `NotchMe.app` to the `Applications` shortcut.
-3. Eject the DMG, then open NotchMe from Applications. It appears as a menu bar app.
-4. If macOS blocks the first launch, Control-click `NotchMe.app`, choose **Open**, then confirm.
+<p align="center">
+  <strong>A compact, privacy-conscious macOS control center built around the hardware notch.</strong>
+</p>
 
-NotchMe is currently not notarized, so macOS may show a security warning on first launch. Only open DMGs downloaded from the official releases page.
+<p align="center">
+  <a href="https://github.com/imaj2793/NotchMe/releases/latest">
+    <img src="https://img.shields.io/github/v/release/imaj2793/NotchMe?style=flat-square&label=Release" alt="Latest release">
+  </a>
+  <img src="https://img.shields.io/badge/macOS-13%2B-000000?style=flat-square&logo=apple&logoColor=white" alt="macOS 13+">
+  <img src="https://img.shields.io/badge/Swift-6-orange?style=flat-square&logo=swift&logoColor=white" alt="Swift 6">
+  <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License">
+</p>
+
+<p align="center">
+  <img src="./assets/notchme-nook.png" alt="NotchMe Nook dengan tampilan Bezel" width="100%">
+</p>
+
+NotchMe mengubah notch Mac menjadi area live activity yang ringkas dan workspace bergaya Bezel. Buka panel melalui hover, klik menu bar, atau pintasan global—tanpa memindahkan notifikasi atau kontrol penting dari alur kerja utama.
+
+## Pratinjau
+
+<p align="center">
+  <img src="./assets/notchme-media.png" alt="NotchMe live activity saat media diputar" width="49%">
+  &nbsp;
+  <img src="./assets/notchme-tray.png" alt="NotchMe Tray untuk menyimpan file dan AirDrop" width="49%">
+</p>
+
+| Live media notch | File Tray |
+|---|---|
+| Menampilkan artwork, judul lagu, dan visualizer saat media diputar. | Menyimpan file yang diseret ke notch dengan akses Quick Look, Share, dan AirDrop. |
+
+## Highlight
+
+| | |
+|---|---|
+| **Media controls** | Metadata lagu, artwork, seeking, playback, lyric sinkron, dan visualizer audio |
+| **Live activity** | State notch menjadi capsule saat Apple Music atau Spotify aktif |
+| **Smart Tray** | Simpan file, tautan, dan teks untuk diambil kembali dengan cepat |
+| **Quick Mirror** | Aktifkan kamera hanya saat tab Mirror sedang digunakan |
+| **Local Calendar** | Tampilkan event tujuh hari ke depan dengan izin macOS |
+| **Bezel & Island** | Pilih shell horizontal yang menyatu dengan bezel atau panel Island terpisah |
+| **Privacy first** | Berjalan lokal, tanpa akun, analytics, atau server mandiri |
+
+## Tampilan di atas
+
+Panel Bezel menjaga tata letak tetap ringkas di bawah kamera:
+
+- **Kiri:** media aktif, artwork, progress, dan kontrol playback
+- **Tengah:** kalender dan agenda lokal
+- **Kanan:** Quick Mirror dan kontrol kamera
+- **Collapsed state:** hardware notch menjadi live-activity capsule
+
+Screenshot di atas menunjukkan tampilan aktual NotchMe pada macOS.
+
+## Fitur
+
+- Panel SwiftUI/AppKit non-aktif pada level status bar.
+- Deteksi notch otomatis lewat area geometris `NSScreen`; fallback ke pill atas tengah pada display tanpa notch.
+- Pemilihan display, repositioning otomatis, dan dukungan perubahan parameter layar.
+- Hover 200 ms, auto-close 250 ms, panel pinning, outside-click dismiss, dan global hotkey <kbd>⌥</kbd><kbd>⌘</kbd><kbd>N</kbd>.
+- Tampilan **Bezel** dan **Island**, serta pilihan glass/classic appearance.
+- Apple Music dan Spotify: metadata, artwork, seek, kontrol playback, lyric LRCLIB sinkron, fallback lirik statis, dan offset ±0.5 detik.
+- Tray mendukung drag-and-drop file, web link, dan teks; file dapat dibuka dengan Quick Look, Share/AirDrop, atau dihapus.
+- Stopwatch lengkap dengan start, pause, reset, lap, split, dan total.
+- Settings untuk display target, hover delay, visibilitas modul, appearance, dan launch at login.
+- Pindah antara modul tanpa meninggalkan shell Bezel.
+
+## Instalasi
+
+### DMG
+
+1. Unduh `NotchMe-v*.dmg` dari [GitHub Releases](https://github.com/imaj2793/NotchMe/releases/latest).
+2. Buka DMG dan seret `NotchMe.app` ke folder **Applications**.
+3. Keluarkan DMG, lalu buka NotchMe dari Applications.
+4. Saat macOS menampilkan peringatan aplikasi belum dikenali, klik kanan aplikasi, pilih **Open**, lalu konfirmasi.
+
+> [!IMPORTANT]
+> Build saat ini tidak dinotarisasi. Unduh hanya dari GitHub Releases resmi atau Cask dari repository ini.
 
 ### Homebrew
-
-Install the Cask from this repository's tap:
 
 ```sh
 brew tap --custom-remote imaj2793/notchme https://github.com/imaj2793/NotchMe.git
@@ -21,59 +93,73 @@ brew trust --cask imaj2793/notchme/notchme
 brew install --cask imaj2793/notchme/notchme
 ```
 
-Wait for the tap command to finish successfully before trusting or installing the Cask. Keep the custom repository URL; the default `homebrew-notchme` repository does not exist.
-
-New tagged releases update the Cask version and checksum automatically. To upgrade:
+Tap harus selesai sebelum trust atau instalasi Cask. Upgrade dengan:
 
 ```sh
 brew update
 brew upgrade --cask imaj2793/notchme/notchme
 ```
 
-## Included so far
+## Persyaratan
 
-- SwiftUI and AppKit non-activating panel at `.statusBar` level.
-- Reads notch geometry from `NSScreen.auxiliaryTopLeftArea` and `auxiliaryTopRightArea`; uses a centered top pill on displays without a notch.
-- Prefers a connected display with a notch and recalculates placement when display parameters change.
-- Hover opens after 200 ms; leaving the panel closes it after 250 ms. Clicking the status item menu can open it directly.
-- Pin the panel open, dismiss it with an outside click, or toggle it globally with ⌥⌘N.
-- Choose a seamless black bezel treatment or a separate Dynamic Island pill from the expanded panel or Settings. In Bezel mode, the compact horizontal workspace sits below the camera safe area, while the hover target above stays transparent.
-- App runs as an accessory app and provides a menu bar item for opening and quitting.
-- Media panel for Apple Music and Spotify with track metadata, album artwork, progress seeking, playback controls, and synced lyrics. While a track plays, NotchMe looks up its lyrics from LRCLIB and follows synced LRC timestamps against the live playback clock; the current track's title, artist, album, and duration are sent to that service for matching. Lyrics are cached in Application Support, with ±0.5-second offset controls and a static fallback for plain lyrics. In Bezel mode, NotchMe checks the selected player while the app runs to drive its live media activity. On macOS 14.2+, its compact audio visualizer reads levels from the selected player's Core Audio process tap after the user grants Audio Recording access; analysis stays local and no samples are saved. Media metadata uses the players' AppleScript dictionaries, avoiding private MediaRemote APIs.
-- Tray shelf accepts dropped files, web links, and text; file copies persist in NotchMe's Application Support folder, while links and text stay in the local preferences store. Files support Quick Look, Share/AirDrop, and removal.
-- Quick Mirror opens the selected camera only while its tab is visible and stops the session when the tab changes or the Nook closes.
-- Calendar tab reads the next seven days of local macOS Calendar events after the user grants access.
-- Settings include display targeting, adjustable hover delay, module visibility, glass/classic appearance, and launch-at-login registration.
-- Stopwatch replaces the focus timer and includes start, pause, reset, and lap split/total times.
-- macOS 13+ deployment target; intended for Intel and Apple silicon.
+- macOS 13 (Ventura) atau lebih baru
+- Mac dengan atau tanpa hardware notch
+- Apple silicon atau Intel
 
-## Run
+Beberapa fitur membutuhkan izin tambahan:
 
-Open `Package.swift` in Xcode, or run `swift run NotchMe` with Swift Package Manager. To assemble a basic `.app` bundle after building, run `Scripts/package-app.sh`.
+| Fitur | Izin | Perilaku |
+|---|---|---|
+| Kalender | Calendar | Membaca event lokal tujuh hari ke depan |
+| Kamera | Camera | Kamera hanya dibuka saat tab Mirror aktif |
+| Visualizer audio | Microphone / Audio Recording | Membaca level proses pemain yang dipilih di macOS 14.2+; audio tidak direkam atau disimpan |
 
-## Release DMG
+## Pengembangan
 
-Pushing a version tag such as `v0.1.0` starts the GitHub Actions release workflow. It builds a universal app and publishes a versioned DMG and SHA-256 checksum to GitHub Releases. No Apple Developer certificate or GitHub secrets are required. The app is ad-hoc signed, not notarized, so macOS may require confirmation the first time it is opened.
+### Jalankan lewat Swift Package Manager
 
-Push a tag to create a release:
+```sh
+git clone https://github.com/imaj2793/NotchMe.git
+cd NotchMe
+swift run NotchMe
+```
+
+Atau buka `Package.swift` di Xcode.
+
+### Build app bundle
+
+```sh
+swift build
+./Scripts/package-app.sh
+```
+
+Untuk membuat installer DMG lokal:
+
+```sh
+./Scripts/make-dmg.sh
+```
+
+Hasil installer tersedia di `build/NotchMe-Installer.dmg`.
+
+## Release
+
+Push tag versi untuk memulai workflow GitHub Actions dan menerbitkan universal app, DMG, serta checksum SHA-256:
 
 ```sh
 git tag v0.1.0
 git push origin v0.1.0
 ```
 
-Download the DMG from the GitHub Releases page. To create and share a DMG locally instead, run:
+Workflow membangun aplikasi untuk Apple silicon dan Intel. Build menggunakan ad-hoc signing dan tidak dinotarisasi sehingga macOS dapat menampilkan konfirmasi saat pertama kali dibuka.
 
-```sh
-./Scripts/package-app.sh
-./Scripts/make-dmg.sh
-```
+## Privasi
 
-The local installer is created at `build/NotchMe-Installer.dmg`.
+NotchMe tidak memerlukan akun, analytics, atau backend. Metadata Apple Music/Spotify dibaca melalui AppleScript dictionary. Saat pencarian lirik diperlukan, judul, artis, album, dan durasi dikirim ke LRCLIB; hasil lirik disimpan secara lokal di Application Support.
 
-## Feature roadmap
+## Kontribusi
 
-1. Browser media players and improved cover-art support for Spotify.
-2. Release polish and optional integrations.
+Kontribusi sangat diterima. Untuk perubahan UI yang besar, terapkan format visual yang sudah ada agar panel tetap ringkas dan konsisten. Sertakan langkah reproduksi dan tangkapan layar untuk bug visual.
 
-The app is designed to work locally without accounts, analytics, or a server. Each integration will request only the macOS permission it needs.
+## Lisensi
+
+Didistribusikan di bawah lisensi [MIT](./LICENSE). Copyright (c) 2026 NotchMe contributors.
