@@ -425,7 +425,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
             // Use the same compact nook design for both modes (bezel is perfect; island matches it).
             let compact = isCompactBezel || isIsland
             let expandedWidth: CGFloat = compact ? 570 : 430
-            let expandedHeight: CGFloat = (compact ? 150 : 390) + (isIsland ? 0 : notchTopInset)
+            let expandedHeight: CGFloat = (compact ? 178 : 390) + (isIsland ? 0 : notchTopInset)
             contentSize = NSSize(width: expandedWidth, height: expandedHeight)
         } else {
             contentSize = collapsed
@@ -512,6 +512,7 @@ struct NotchView: View {
     @AppStorage("notchme.module.stopwatch") private var stopwatchEnabled = true
     @State private var section: NookSection = .home
     @State private var newTask = ""
+    @FocusState private var isTaskFieldFocused: Bool
     @State private var stopwatchElapsed: TimeInterval = 0
     @State private var stopwatchStartedAt: Date?
     @State private var stopwatchLaps: [TimeInterval] = []
@@ -962,26 +963,29 @@ struct NotchView: View {
             if section == .tray {
                 bezelTrayContent
             } else if section == .home {
-                HStack(spacing: 0) {
-                    bezelMediaWidget
-                        .frame(width: 178, alignment: .leading)
-                    bezelDivider
-                    bezelCalendarWidget
-                        .frame(maxWidth: .infinity)
-                    bezelDivider
-                    bezelMirrorWidget
-                        .frame(width: 76)
+                VStack(spacing: 8) {
+                    HStack(spacing: 0) {
+                        bezelMediaWidget
+                            .frame(width: 178, alignment: .leading)
+                        bezelDivider
+                        bezelCalendarWidget
+                            .frame(maxWidth: .infinity)
+                        bezelDivider
+                        bezelMirrorWidget
+                            .frame(width: 76)
+                    }
+                    .frame(height: 78)
+                    bezelQuickModules
                 }
-                .frame(height: 78)
             } else {
                 bezelModuleDetail
             }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
-        .frame(width: 570, height: 150, alignment: .top)
+        .frame(width: 570, height: 178, alignment: .top)
         .padding(.top, controller.notchTopInset)
-        .frame(width: 570, height: 150 + controller.notchTopInset, alignment: .top)
+        .frame(width: 570, height: 178 + controller.notchTopInset, alignment: .top)
         .background {
             NotchMeShape(topCornerRadius: 0, bottomCornerRadius: 30)
                 .fill(.black)
@@ -1022,24 +1026,27 @@ struct NotchView: View {
             if section == .tray {
                 bezelTrayContent
             } else if section == .home {
-                HStack(spacing: 0) {
-                    bezelMediaWidget
-                        .frame(width: 178, alignment: .leading)
-                    bezelDivider
-                    bezelCalendarWidget
-                        .frame(maxWidth: .infinity)
-                    bezelDivider
-                    bezelMirrorWidget
-                        .frame(width: 76)
+                VStack(spacing: 8) {
+                    HStack(spacing: 0) {
+                        bezelMediaWidget
+                            .frame(width: 178, alignment: .leading)
+                        bezelDivider
+                        bezelCalendarWidget
+                            .frame(maxWidth: .infinity)
+                        bezelDivider
+                        bezelMirrorWidget
+                            .frame(width: 76)
+                    }
+                    .frame(height: 78)
+                    bezelQuickModules
                 }
-                .frame(height: 78)
             } else {
                 bezelModuleDetail
             }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .frame(width: 570, height: 150, alignment: .top)
+        .frame(width: 570, height: 178, alignment: .top)
         .background {
             RoundedRectangle(cornerRadius: 34, style: .continuous)
                 .fill(.black.opacity(0.96))
@@ -1055,7 +1062,85 @@ struct NotchView: View {
             .padding(.horizontal, 4)
     }
 
+    private var bezelQuickModules: some View {
+        HStack(spacing: 7) {
+            if notesEnabled {
+                quickModuleButton(title: "Notes", symbol: "note.text", value: notes.isEmpty ? "Tambahkan catatan" : notes, action: { section = .notes })
+            }
+            if tasksEnabled {
+                quickModuleButton(title: "To-dos", symbol: "checklist", value: tasks.first.map { "\(tasks.count) tugas · \($0)" } ?? "Belum ada tugas", action: { section = .tasks })
+            }
+            if stopwatchEnabled {
+                Button { section = .stopwatch } label: {
+                    HStack(spacing: 7) {
+                        Image(systemName: "stopwatch")
+                            .foregroundStyle(.cyan.opacity(0.85))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Stopwatch")
+                                .font(.system(size: 9, weight: .semibold))
+                                .foregroundStyle(.white.opacity(0.8))
+                            TimelineView(.periodic(from: .now, by: 0.1)) { context in
+                                let elapsed = stopwatchElapsed + (stopwatchStartedAt.map { context.date.timeIntervalSince($0) } ?? 0)
+                                Text(stopwatchString(elapsed))
+                                    .font(.system(size: 10, weight: .medium, design: .rounded).monospacedDigit())
+                                    .foregroundStyle(.white.opacity(0.58))
+                                    .lineLimit(1)
+                            }
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 9)
+                    .frame(height: 32)
+                    .background(.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help("Buka stopwatch")
+            }
+        }
+    }
+
+    private func quickModuleButton(title: String, symbol: String, value: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 7) {
+                Image(systemName: symbol)
+                    .foregroundStyle(.cyan.opacity(0.85))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.system(size: 9, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.8))
+                    Text(value.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "\n", with: " "))
+                        .font(.system(size: 9, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.75))
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 0)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 9)
+            .frame(height: 32)
+            .background(.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
     private var bezelModuleDetail: some View {
+        Group {
+            if section == .tasks {
+                bezelTasksDetail
+            } else if section == .stopwatch {
+                bezelStopwatchDetail
+            } else {
+                bezelStandardModuleDetail
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .frame(height: section == .tasks || section == .stopwatch ? 118 : 78)
+    }
+
+    private var bezelStandardModuleDetail: some View {
         HStack(spacing: 14) {
             switch section {
             case .media:
@@ -1182,12 +1267,213 @@ struct NotchView: View {
                             .foregroundStyle(.cyan)
                     }
                 }
+            case .notes:
+                Image(systemName: "note.text")
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundStyle(.cyan)
+                    .frame(width: 42, height: 48)
+                TextEditor(text: $notes)
+                    .font(.system(size: 11))
+                    .scrollContentBackground(.hidden)
+                    .foregroundStyle(.white)
+                    .padding(6)
+                    .background(.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             default:
                 EmptyView()
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .frame(height: 78)
+    }
+
+    private var bezelTasksDetail: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                TextField("Tambah tugas…", text: $newTask)
+                    .textFieldStyle(.plain)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(.white)
+                    .tint(.cyan)
+                    .padding(.horizontal, 10)
+                    .frame(height: 32)
+                    .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                    .focused($isTaskFieldFocused)
+                    .onSubmit(addTask)
+                Button(action: addTask) {
+                    Image(systemName: "plus")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(.white)
+                        .frame(width: 32, height: 32)
+                        .background(.cyan.opacity(0.75), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .help("Tambah tugas")
+                .accessibilityLabel("Tambah tugas")
+            }
+
+            if tasks.isEmpty {
+                Label("Belum ada tugas. Tambahkan di atas.", systemImage: "checklist")
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.72))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                    .padding(.horizontal, 10)
+                    .background(.white.opacity(0.045), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            } else {
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        LazyVStack(spacing: 4) {
+                            ForEach(Array(tasks.enumerated()), id: \.offset) { index, task in
+                                HStack(spacing: 9) {
+                                    Text("\(index + 1)")
+                                        .font(.system(size: 10, weight: .semibold, design: .rounded).monospacedDigit())
+                                        .foregroundStyle(.cyan)
+                                        .frame(width: 18)
+                                    Text(task)
+                                        .font(.system(size: 11, weight: .medium))
+                                        .foregroundStyle(.white.opacity(0.92))
+                                        .lineLimit(1)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                    Button {
+                                        var updated = tasks
+                                        updated.remove(at: index)
+                                        savedTasks = updated.joined(separator: "\n")
+                                    } label: {
+                                        Image(systemName: "xmark")
+                                            .font(.system(size: 9, weight: .semibold))
+                                            .foregroundStyle(.white.opacity(0.65))
+                                            .frame(width: 22, height: 22)
+                                            .contentShape(Rectangle())
+                                    }
+                                    .buttonStyle(.plain)
+                                    .help("Hapus tugas")
+                                }
+                                .padding(.horizontal, 8)
+                                .frame(height: 26)
+                                .background(.white.opacity(0.065), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                .id(index)
+                            }
+                        }
+                    }
+                    .onChange(of: tasks.count) { count in
+                        guard count > 0 else { return }
+                        withAnimation(.easeOut(duration: 0.2)) {
+                            proxy.scrollTo(count - 1, anchor: .bottom)
+                        }
+                    }
+                }
+            }
+        }
+        .padding(8)
+        .background(.white.opacity(0.035), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    private var bezelStopwatchDetail: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                TimelineView(.periodic(from: .now, by: 0.05)) { context in
+                    let elapsed = stopwatchElapsed + (stopwatchStartedAt.map { context.date.timeIntervalSince($0) } ?? 0)
+                    Text(stopwatchString(elapsed))
+                        .font(.system(size: 21, weight: .light, design: .rounded).monospacedDigit())
+                        .foregroundStyle(.white)
+                        .frame(width: 125, alignment: .leading)
+                }
+                Button {
+                    if stopwatchStartedAt == nil {
+                        stopwatchStartedAt = .now
+                    } else {
+                        stopwatchElapsed = currentStopwatchElapsed
+                        stopwatchStartedAt = nil
+                    }
+                } label: {
+                    Label(stopwatchStartedAt == nil ? "Mulai" : "Jeda", systemImage: stopwatchStartedAt == nil ? "play.fill" : "pause.fill")
+                        .font(.system(size: 10, weight: .medium))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 10)
+                        .frame(height: 28)
+                        .background(.cyan.opacity(0.65), in: Capsule())
+                }
+                .buttonStyle(.plain)
+                Button {
+                    if stopwatchStartedAt != nil { stopwatchLaps.append(currentStopwatchElapsed) }
+                } label: {
+                    Label("Lap", systemImage: "flag.fill")
+                        .font(.system(size: 9, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.82))
+                        .padding(.horizontal, 9)
+                        .frame(height: 28)
+                        .background(.white.opacity(0.08), in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .disabled(stopwatchStartedAt == nil)
+                .help("Catat lap saat stopwatch berjalan")
+                Button {
+                    stopwatchStartedAt = nil
+                    stopwatchElapsed = 0
+                    stopwatchLaps = []
+                } label: {
+                    Image(systemName: "arrow.counterclockwise")
+                        .font(.system(size: 10, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.78))
+                        .frame(width: 28, height: 28)
+                        .background(.white.opacity(0.08), in: Circle())
+                }
+                .buttonStyle(.plain)
+                Spacer(minLength: 0)
+            }
+
+            if stopwatchLaps.isEmpty {
+                Text("Lap akan tercatat di sini saat stopwatch berjalan.")
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.62))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                    .padding(.horizontal, 8)
+                    .background(.white.opacity(0.045), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            } else {
+                HStack {
+                    Text("LAP").frame(maxWidth: .infinity, alignment: .leading)
+                    Text("SPLIT").frame(maxWidth: .infinity, alignment: .trailing)
+                    Text("TOTAL").frame(maxWidth: .infinity, alignment: .trailing)
+                }
+                .font(.system(size: 8, weight: .semibold))
+                .tracking(0.6)
+                .foregroundStyle(.white.opacity(0.55))
+
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        LazyVStack(spacing: 3) {
+                            ForEach(stopwatchLaps.indices, id: \.self) { index in
+                                let total = stopwatchLaps[index]
+                                let previous = index == 0 ? 0 : stopwatchLaps[index - 1]
+                                HStack {
+                                    Text("Lap \(index + 1)")
+                                        .foregroundStyle(.cyan)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                    Text(stopwatchString(total - previous))
+                                        .foregroundStyle(.white.opacity(0.78))
+                                        .frame(maxWidth: .infinity, alignment: .trailing)
+                                    Text(stopwatchString(total))
+                                        .foregroundStyle(.white)
+                                        .frame(maxWidth: .infinity, alignment: .trailing)
+                                }
+                                .font(.system(size: 9, weight: .medium, design: .rounded).monospacedDigit())
+                                .padding(.horizontal, 8)
+                                .frame(height: 22)
+                                .background(.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                                .id(index)
+                            }
+                        }
+                    }
+                    .onChange(of: stopwatchLaps.count) { count in
+                        guard count > 0 else { return }
+                        withAnimation(.easeOut(duration: 0.2)) {
+                            proxy.scrollTo(count - 1, anchor: .bottom)
+                        }
+                    }
+                }
+            }
+        }
+        .padding(8)
+        .background(.white.opacity(0.035), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     private var bezelLyricsDetail: some View {
@@ -1852,8 +2138,12 @@ struct NotchView: View {
             HStack(spacing: 8) {
                 TextField("Tambah tugas…", text: $newTask)
                     .textFieldStyle(.plain)
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(.white)
+                    .tint(.cyan)
                     .padding(10)
                     .background(moduleSurface(cornerRadius: 12))
+                    .focused($isTaskFieldFocused)
                     .onSubmit(addTask)
                 Button(action: addTask) {
                     Image(systemName: "plus")
@@ -1865,26 +2155,30 @@ struct NotchView: View {
                         )
                 }
                 .buttonStyle(.plain)
+                .help("Tambah tugas")
+                .accessibilityLabel("Tambah tugas")
             }
             ScrollView {
                 if tasks.isEmpty {
                     HStack(spacing: 9) {
                         Image(systemName: "checklist")
-                            .foregroundStyle(.cyan.opacity(0.75))
+                            .foregroundStyle(.cyan)
                         Text("Tugas baru akan muncul di sini.")
-                            .foregroundStyle(.white.opacity(0.5))
+                            .foregroundStyle(.white.opacity(0.78))
                     }
-                    .font(.system(size: 11))
+                    .font(.system(size: 12, weight: .medium))
                     .frame(maxWidth: .infinity, minHeight: 54)
                     .background(moduleSurface(cornerRadius: 12))
                 } else {
                     VStack(spacing: 6) {
                         ForEach(Array(tasks.enumerated()), id: \.offset) { index, task in
                             HStack(spacing: 9) {
-                                Image(systemName: "circle")
-                                    .foregroundStyle(.cyan.opacity(0.7))
+                                Text("\(index + 1)")
+                                    .font(.system(size: 11, weight: .semibold, design: .rounded).monospacedDigit())
+                                    .foregroundStyle(.cyan)
+                                    .frame(width: 20)
                                 Text(task)
-                                    .foregroundStyle(.white.opacity(0.9))
+                                    .foregroundStyle(.white)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                 Button {
                                     var updated = tasks
@@ -1892,12 +2186,15 @@ struct NotchView: View {
                                     savedTasks = updated.joined(separator: "\n")
                                 } label: {
                                     Image(systemName: "xmark")
-                                        .foregroundStyle(.white.opacity(0.4))
+                                        .foregroundStyle(.white.opacity(0.62))
+                                        .frame(width: 24, height: 24)
                                 }
                                 .buttonStyle(.plain)
+                                .help("Hapus tugas")
                             }
-                            .font(.system(size: 12))
-                            .padding(10)
+                            .font(.system(size: 13, weight: .medium))
+                            .padding(.horizontal, 10)
+                            .frame(minHeight: 40)
                             .background(moduleSurface(cornerRadius: 12))
                         }
                     }
@@ -1988,32 +2285,52 @@ struct NotchView: View {
             }
 
             if !stopwatchLaps.isEmpty {
-                HStack {
-                    Text("LAP").tracking(1)
-                    Spacer()
-                    Text("SPLIT").tracking(1)
-                    Spacer()
-                    Text("TOTAL").tracking(1)
-                }
-                .font(.system(size: 8, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.36))
-                ForEach(stopwatchLaps.indices.suffix(2), id: \.self) { index in
-                    let total = stopwatchLaps[index]
-                    let previous = index == 0 ? 0 : stopwatchLaps[index - 1]
+                VStack(spacing: 4) {
                     HStack {
-                        Text(String(format: "%02d", index + 1))
-                            .foregroundStyle(.white.opacity(0.44))
-                        Spacer()
-                        Text(stopwatchString(total - previous))
-                            .font(.system(size: 10, design: .rounded).monospacedDigit())
-                            .foregroundStyle(.white.opacity(0.5))
-                        Spacer()
-                        Text(stopwatchString(total))
-                            .font(.system(size: 11, design: .rounded).monospacedDigit())
-                            .foregroundStyle(.white.opacity(0.78))
+                        Text("LAP").frame(maxWidth: .infinity, alignment: .leading)
+                        Text("SPLIT").frame(maxWidth: .infinity, alignment: .trailing)
+                        Text("TOTAL").frame(maxWidth: .infinity, alignment: .trailing)
                     }
-                    .padding(.vertical, 3)
-                    .overlay(alignment: .bottom) { Rectangle().fill(.white.opacity(0.06)).frame(height: 1) }
+                    .font(.system(size: 8, weight: .semibold))
+                    .tracking(1)
+                    .foregroundStyle(.white.opacity(0.55))
+
+                    ScrollViewReader { proxy in
+                        ScrollView {
+                            LazyVStack(spacing: 4) {
+                                ForEach(stopwatchLaps.indices, id: \.self) { index in
+                                    let total = stopwatchLaps[index]
+                                    let previous = index == 0 ? 0 : stopwatchLaps[index - 1]
+                                    HStack {
+                                        Text("Lap \(index + 1)")
+                                            .foregroundStyle(.cyan)
+                                            .frame(maxWidth: .infinity, alignment: .leading)
+                                        Text(stopwatchString(total - previous))
+                                            .foregroundStyle(.white.opacity(0.78))
+                                            .frame(maxWidth: .infinity, alignment: .trailing)
+                                        Text(stopwatchString(total))
+                                            .foregroundStyle(.white)
+                                            .frame(maxWidth: .infinity, alignment: .trailing)
+                                    }
+                                    .font(.system(size: 11, weight: .medium, design: .rounded).monospacedDigit())
+                                    .padding(.horizontal, 8)
+                                    .frame(height: 26)
+                                    .background(moduleSurface(cornerRadius: 8))
+                                    .id(index)
+                                }
+                            }
+                        }
+                        .frame(maxHeight: 120)
+                        .onAppear {
+                            proxy.scrollTo(stopwatchLaps.count - 1, anchor: .bottom)
+                        }
+                        .onChange(of: stopwatchLaps.count) { count in
+                            guard count > 0 else { return }
+                            withAnimation(.easeOut(duration: 0.2)) {
+                                proxy.scrollTo(count - 1, anchor: .bottom)
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -2164,9 +2481,15 @@ struct NotchView: View {
 
     private func addTask() {
         let trimmed = newTask.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
-        savedTasks = (tasks + [trimmed]).joined(separator: "\n")
+        guard !trimmed.isEmpty else {
+            isTaskFieldFocused = true
+            return
+        }
+        withAnimation(.easeOut(duration: 0.2)) {
+            savedTasks = (tasks + [trimmed]).joined(separator: "\n")
+        }
         newTask = ""
+        isTaskFieldFocused = false
     }
 
     private func toggleLyrics() {
