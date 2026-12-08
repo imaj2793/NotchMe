@@ -11,6 +11,23 @@ NotchMe is a free, open-source macOS notch companion. Its notch shape, display g
 
 NotchMe is currently not notarized, so macOS may show a security warning on first launch. Only open DMGs downloaded from the official releases page.
 
+### Homebrew
+
+Install the Cask from this repository's tap:
+
+```sh
+brew tap imaj2793/notchme https://github.com/imaj2793/NotchMe.git
+brew trust --cask imaj2793/notchme/notchme
+brew install --cask imaj2793/notchme/notchme
+```
+
+New tagged releases update the Cask version and checksum automatically. To upgrade:
+
+```sh
+brew update
+brew upgrade --cask imaj2793/notchme/notchme
+```
+
 ## Included so far
 
 - SwiftUI and AppKit non-activating panel at `.statusBar` level.

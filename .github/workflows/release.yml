@@ -58,3 +58,32 @@ jobs:
             "$DMG_PATH" \
             "$DMG_PATH.sha256" \
             --notes "$NOTES"
+
+          SHA256="$(shasum -a 256 "$DMG_PATH" | awk '{print $1}')"
+          git fetch origin main:refs/remotes/origin/main
+          CASK_WORKTREE="$RUNNER_TEMP/notchme-homebrew-cask"
+          git worktree add --detach "$CASK_WORKTREE" origin/main
+          mkdir -p "$CASK_WORKTREE/Casks"
+          cat > "$CASK_WORKTREE/Casks/notchme.rb" <<EOF
+          cask "notchme" do
+            version "${VERSION}"
+            sha256 "${SHA256}"
+
+            url "https://github.com/imaj2793/NotchMe/releases/download/v#{version}/NotchMe-v#{version}.dmg"
+            name "NotchMe"
+            desc "macOS notch companion"
+            homepage "https://github.com/imaj2793/NotchMe"
+
+            depends_on macos: :ventura
+
+            app "NotchMe.app"
+          end
+          EOF
+
+          git -C "$CASK_WORKTREE" config user.name "github-actions[bot]"
+          git -C "$CASK_WORKTREE" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$CASK_WORKTREE" add Casks/notchme.rb
+          if ! git -C "$CASK_WORKTREE" diff --cached --quiet; then
+            git -C "$CASK_WORKTREE" commit -m "Update Homebrew Cask to v${VERSION}"
+            git -C "$CASK_WORKTREE" push origin HEAD:main
+          fi
