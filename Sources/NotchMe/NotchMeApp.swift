@@ -2786,7 +2786,7 @@ private final class CalendarManager: ObservableObject {
 
         let granted: Bool
         if #available(macOS 14.0, *) {
-            granted = (try? await eventStore.requestFullAccessToEvents()) ?? false
+            granted = (try? await Self.requestFullAccessToEvents()) ?? false
         } else {
             granted = await withCheckedContinuation { continuation in
                 eventStore.requestAccess(to: .event) { allowed, _ in
@@ -2801,6 +2801,12 @@ private final class CalendarManager: ObservableObject {
         } else {
             status = "NotchMe belum mendapat izin kalender."
         }
+    }
+
+    @available(macOS 14.0, *)
+    private nonisolated static func requestFullAccessToEvents() async throws -> Bool {
+        let eventStore = EKEventStore()
+        return try await eventStore.requestFullAccessToEvents()
     }
 
     private func fetchEvents() {
