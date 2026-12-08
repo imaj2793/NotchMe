@@ -1,6 +1,6 @@
 cask "notchme" do
-  version "0.1.6"
-  sha256 "6353e39210bbaf447e0f6d1a3a4d781ec26ce490e5608963dcc965fbcf478349"
+  version "0.1.7"
+  sha256 "3ed76901618aba2c13fe978d101d21c9aa502eaa1e222bc3baf3aff4423227e7"
 
   url "https://github.com/imaj2793/NotchMe/releases/download/v#{version}/NotchMe-v#{version}.dmg"
   name "NotchMe"
